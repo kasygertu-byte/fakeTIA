@@ -1,0 +1,22 @@
+[package]
+name = "faketia"
+version = "0.1.0"
+edition = "2021"
+description = "FakeTIA - PLC and HMI practice simulator (native Rust/egui)"
+license = "MIT"
+
+[dependencies]
+eframe = { version = "0.38", default-features = false, features = ["glow", "default_fonts", "x11", "wayland"] }
+egui = "0.38"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rfd = "0.18"
+dirs = "6"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+
+[profile.dev]
+opt-level = 1
