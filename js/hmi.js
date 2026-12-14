@@ -47,8 +47,7 @@ HM.FUNCS = {
 HM.newItem = function (dev, scr, type, x, y) {
   const d = HM.TYPES[type];
   const names = dev.screens.flatMap(s => s.items.map(i => i.name));
-  const it = { id: FT.uid(), type, name: M.uniqueName(names, d.name.replace(/[^A-Za-z]/g, '_').replace(/_+/g, '_') + '_1'), x: Math.round(x), y: Math.round(y), w: d.w, h: d.h, p: Object.assign({}, d.p), anim: {}, ev: { click: [], press: [], release: [] } };
-  if (type === 'button') it.p.text = it.name.replace(/_/g, ' ');
+  const it = { id: FT.uid(), type, name: M.uniqueName(names, d.name + '_1'), x: Math.round(x), y: Math.round(y), w: d.w, h: d.h, p: Object.assign({}, d.p), anim: {}, ev: { click: [], press: [], release: [] } };
   return it;
 };
 
@@ -56,7 +55,7 @@ HM.newItem = function (dev, scr, type, x, y) {
 HM.ensureConnection = function (hmi, plc) {
   if (!plc) return null;
   let c = hmi.connections.find(x => x.plcId === plc.id);
-  if (!c) { c = { id: FT.uid(), name: M.uniqueName(hmi.connections.map(x => x.name), 'HMI_Connection_1'), plcId: plc.id, driver: 'SIMATIC S7 1200/1500' }; hmi.connections.push(c); }
+  if (!c) { c = { id: FT.uid(), name: M.uniqueName(hmi.connections.map(x => x.name), 'HMI_Connection_1'), plcId: plc.id, driver: /\b15\d\d/.test(plc.model) ? 'SIMATIC S7 1500' : 'SIMATIC S7 1200' }; hmi.connections.push(c); }
   hmi.networked = plc.networked = true;
   return c;
 };
@@ -121,6 +120,7 @@ function fmtNum(v, p, type) {
   if (typeof v === 'string') return v;
   return Number(v).toFixed(Math.max(0, Math.min(6, p.dec | 0))) + (p.unit ? ' ' + p.unit : '');
 }
+const INT_LIMITS = { SInt: [-128, 127], Int: [-32768, 32767], DInt: [-2147483648, 2147483647], USInt: [0, 255], UInt: [0, 65535], UDInt: [0, 4294967295], Byte: [0, 255], Word: [0, 65535], DWord: [0, 4294967295] };
 function fmtShort(v) { v = Number(v); return String(Math.round(v * 10) / 10); }
 function parseList(s) { return String(s || '').split('\n').map(l => { const m = /^\s*(-?\d+)\s*=\s*(.*)$/.exec(l); return m ? { v: +m[1], t: m[2] } : null; }).filter(Boolean); }
 function animState(it, val) {
@@ -196,7 +196,8 @@ HM.render = function (it, ctx) {
           const cur = ctx.val(p.tag);
           const inp = h('input', { type: 'text', value: cur === undefined ? '' : (typeof cur === 'number' && p.fmt === 'dec' ? Number(cur.toFixed(p.dec | 0)) : cur), style: { width: '100%', height: '100%', border: 'none', font: 'inherit', textAlign: 'right', outline: '2px solid #f5c518' } });
           s.textContent = ''; s.append(inp); inp.focus(); inp.select();
-          const done = ok => { if (ok) { const ty = ctx.type(p.tag); try { let v = inp.value.trim(); if (p.fmt === 'hex') v = parseInt(v, 16); else if (p.fmt === 'bin') v = parseInt(v, 2); ctx.write(p.tag, ty === 'String' ? inp.value : T.parseValue(ty || 'Real', String(v))); } catch (e) { ctx.rt.flashMsg('Invalid input: ' + e.message); } } inp.remove(); update(); };
+          let closed = false;
+          const done = ok => { if (closed) return; closed = true; if (ok) { const ty = ctx.type(p.tag); try { let v = inp.value.trim(); if (p.fmt === 'hex') v = parseInt(v, 16); else if (p.fmt === 'bin') v = parseInt(v, 2); const lim = INT_LIMITS[ty]; if (lim && (Number(v) < lim[0] || Number(v) > lim[1])) throw new Error(`value ${v} is outside the limits of ${ty} (${lim[0]} .. ${lim[1]})`); ctx.write(p.tag, ty === 'String' ? inp.value : T.parseValue(ty || 'Real', String(v))); } catch (e) { ctx.rt.flashMsg('Invalid input: ' + e.message); } } inp.remove(); update(); };
           inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') done(true); if (e.key === 'Escape') done(false); };
           inp.onblur = () => done(false);
         };
@@ -645,7 +646,7 @@ ED.alarms = {
       const inp = k => { const x = h('input', { type: 'text', value: a[k] == null ? '' : a[k] }); x.onchange = () => { a[k] = k === 'bit' || k === 'id' ? (+x.value || 0) : x.value; APP.commit('Alarm', ed); ED.alarms.refresh(ed); }; return h('td', null, x); };
       const cls = h('select', null, ['Errors', 'Warnings'].map(c => h('option', { selected: c === a.cls }, c))); cls.onchange = () => { a.cls = cls.value; APP.commit('Alarm', ed); };
       const tf = tagField(dev, () => a.tag, v => { a.tag = v; APP.commit('Alarm', ed); ED.alarms.refresh(ed); });
-      t.append(h('tr', null, h('td', { class: 'num', style: { cursor: 'pointer' }, title: 'Delete', onclick: () => { dev.alarms.splice(i, 1); APP.commit('Alarm', ed); ED.alarms.refresh(ed); } }, String(i + 1)), inp('id'), inp('name'), inp('text'), h('td', null, cls), h('td', null, tf.el), inp('bit'), h('td', { class: 'ro' }, a.tag ? `${a.tag}.x${a.bit || 0}` : '')));
+      t.append(h('tr', null, h('td', { class: 'num', style: { cursor: 'pointer' }, title: 'Delete', onclick: () => { dev.alarms.splice(i, 1); APP.commit('Alarm', ed); ED.alarms.refresh(ed); } }, String(i + 1)), inp('id'), inp('name'), inp('text'), h('td', null, cls), h('td', null, tf.el), inp('bit'), h('td', { class: 'ro' }, HM.triggerAddr(dev, a))));
     });
     const add = h('input', { type: 'text', placeholder: '<Add new>' });
     add.onchange = () => { const v = add.value.trim(); if (!v) return; dev.alarms.push({ id: Math.max(0, ...dev.alarms.map(a => a.id)) + 1, name: v, text: v, cls: 'Errors', tag: '', bit: 0 }); APP.commit('Alarm', ed); ED.alarms.refresh(ed); };
@@ -653,6 +654,15 @@ ED.alarms = {
     ed.body.innerHTML = '';
     ed.body.append(t, h('div', { class: 'hint', style: { padding: '6px' } }, 'A discrete alarm comes in when the trigger bit of the trigger tag is 1 (for a Bool tag: when the tag is TRUE). "Errors" must be acknowledged; show alarms with an Alarm view on a screen.'));
   },
+};
+
+HM.triggerAddr = function (dev, a) {
+  const g = a.tag && HM.findTag(dev, a.tag); if (!g) return '';
+  const pl = g.conn && HM.plcOf(dev, g); if (!pl) return '';
+  const r = FT.plc.resolve(pl, null, g.plcTag); if (r.err || !r.ref || r.ref.k !== 'm') return '<symbolic access>';
+  const m = r.ref, bit = a.bit || 0, n = FT.addr.bytes(m.size);
+  if (m.size === 'X') return `%${m.area}${m.byte}.${m.bit}`;
+  return `%${m.area}${m.byte + n - 1 - Math.floor(bit / 8)}.${bit % 8}`;
 };
 
 /* ======================= Runtime settings ======================= */
