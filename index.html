@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FakeTIA - Training Integrated Automation Portal</title>
+<link rel="stylesheet" href="css/tia.css">
+</head>
+<body>
+<div id="portal" class="view hidden"></div>
+<div id="project" class="view hidden">
+  <div id="menubar"></div>
+  <div id="toolbar"></div>
+  <div id="main">
+    <div id="left">
+      <div class="panel" id="tree-panel">
+        <div class="panel-head"><span>Project tree</span></div>
+        <div class="panel-sub">Devices</div>
+        <div class="panel-body" id="tree"></div>
+      </div>
+      <div class="splitter-h" data-split="details"></div>
+      <div class="panel" id="details-panel">
+        <div class="panel-head"><span>Details view</span></div>
+        <div class="panel-body" id="details"></div>
+      </div>
+    </div>
+    <div class="splitter-v" data-split="left"></div>
+    <div id="center">
+      <div id="workarea"></div>
+      <div class="splitter-h" data-split="inspector"></div>
+      <div id="inspector"></div>
+    </div>
+    <div class="splitter-v" data-split="right"></div>
+    <div id="right">
+      <div id="taskcard"></div>
+      <div id="taskcard-tabs"></div>
+    </div>
+  </div>
+  <div id="statusbar"></div>
+</div>
+<div id="windows"></div>
+
+<script src="js/core.js"></script>
+<script src="js/model.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/lad.js"></script>
+<script src="js/scl.js"></script>
+<script src="js/plc.js"></script>
+<script src="js/editors.js"></script>
+<script src="js/hmi.js"></script>
+<script src="js/shell.js"></script>
+</body>
+</html>
