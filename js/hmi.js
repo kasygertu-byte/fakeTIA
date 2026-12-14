@@ -33,12 +33,14 @@ HM.TYPES = {
   symio: { name: 'Symbolic I/O field', icon: 'tb-symio', cat: 'Elements', w: 130, h: 30, p: { tag: '', list: '0=Off\n1=On', mode: 'out', size: 15, fill: '#ffffff', color: '#000000' } },
   switch: { name: 'Switch', icon: 'tb-switch', cat: 'Elements', w: 100, h: 36, p: { tag: '', on: 'ON', off: 'OFF' } },
   bar: { name: 'Bar', icon: 'tb-bar', cat: 'Elements', w: 44, h: 150, p: { tag: '', min: 0, max: 100, color: '#2fae2f', fill: '#e7ebef', dir: 'up' } },
-  gauge: { name: 'Gauge', icon: 'tb-gauge', cat: 'Elements', w: 160, h: 160, p: { tag: '', min: 0, max: 100, unit: '', title: '' } },
-  slider: { name: 'Slider', icon: 'tb-slider', cat: 'Elements', w: 200, h: 40, p: { tag: '', min: 0, max: 100 } },
+  gauge: { name: 'Gauge', icon: 'tb-gauge', cat: 'Elements', comfort: true, w: 160, h: 160, p: { tag: '', min: 0, max: 100, unit: '', title: '' } },
+  slider: { name: 'Slider', icon: 'tb-slider', cat: 'Elements', comfort: true, w: 200, h: 40, p: { tag: '', min: 0, max: 100 } },
   datetime: { name: 'Date/time field', icon: 'tb-date', cat: 'Elements', w: 170, h: 30, p: { size: 14, fill: '#ffffff', color: '#000000' } },
   alarmview: { name: 'Alarm view', icon: 'tb-alarm', cat: 'Controls', w: 520, h: 200, p: {} },
   trendview: { name: 'Trend view', icon: 'tb-trend', cat: 'Controls', w: 400, h: 220, p: { tags: '', min: 0, max: 100, span: 60 } },
 };
+// Basic Panels (KTP400/700/900/1200 Basic) do not offer Gauge and Slider; Comfort panels do.
+HM.isBasic = dev => /Basic/.test(dev.model || '');
 HM.FUNCS = {
   SetBit: { tag: true }, ResetBit: { tag: true }, InvertBit: { tag: true }, SetBitWhileKeyPressed: { tag: true },
   SetValue: { tag: true, value: true }, IncreaseValue: { tag: true, value: true }, DecreaseValue: { tag: true, value: true },
@@ -551,6 +553,7 @@ FT.TC.toolbox = { title: 'Toolbox', render(el, ed) {
     const body = h('div', { class: 'pane-body hmi-tb' });
     for (const k in HM.TYPES) {
       const t = HM.TYPES[k]; if (t.cat !== c) continue;
+      if (t.comfort && HM.isBasic(ed.dev())) continue;
       const row = h('div', { class: 'ins', title: 'Drag onto the screen or double-click' }, FT.iconEl(t.icon), h('span', null, t.name));
       row.onmousedown = e => { FT.TC.toolbox._shape = null; const a = SH().active; FT.ui.drag(e, { label: t.name, icon: t.icon, onDrop: (tg, x, y) => { if (a && a.scrEl && tg && a.scrEl.parentNode.contains(tg)) ED.screen.addAt(a, k, x, y); } }); };
       row.ondblclick = () => { FT.TC.toolbox._shape = null; ED.screen.addAt(SH().active, k); };
@@ -693,6 +696,7 @@ HM.compile = function (dev) {
   }
   const chk = (scr, it, tag, what) => { if (tag && !HM.findTag(dev, tag)) add('err', `${dev.name} > Screens > ${scr.name}`, `${it.name}: ${what} tag "${tag}" does not exist.`, { kind: 'screen', id: scr.id }); };
   for (const scr of dev.screens) for (const it of scr.items) {
+    if (HM.TYPES[it.type].comfort && HM.isBasic(dev)) add('err', `${dev.name} > Screens > ${scr.name}`, `${it.name}: the object type "${HM.TYPES[it.type].name}" is not supported by ${dev.model}. Use a Comfort panel or replace it (e.g. Bar + I/O field).`, { kind: 'screen', id: scr.id });
     if (['iofield', 'symio', 'switch', 'bar', 'gauge', 'slider'].includes(it.type)) { if (!it.p.tag) add('warn', `${dev.name} > Screens > ${scr.name}`, `${it.name}: no process tag configured.`, { kind: 'screen', id: scr.id }); else chk(scr, it, it.p.tag, 'process'); }
     if (it.anim) { if (it.anim.appearance) chk(scr, it, it.anim.appearance.tag, 'animation'); if (it.anim.visibility) chk(scr, it, it.anim.visibility.tag, 'visibility'); }
     for (const k in (it.ev || {})) for (const f of it.ev[k]) {
@@ -866,7 +870,6 @@ HM.buildExample = function (hmi, plc) {
   add('iofield', 210, 318, 100, 30, { tag: 'Level_Percent', mode: 'out', dec: 1, unit: '%', size: 16 });
   add('graphic', 660, 220, 110, 230, { shape: 'tank', color: '#cfd9e2' });
   add('bar', 695, 250, 40, 170, { tag: 'Level_Percent', min: 0, max: 100, color: '#2c74c9' });
-  add('gauge', 360, 330, 140, 140, { tag: 'Level_Percent', min: 0, max: 100, unit: '%', title: 'Level' });
   const s2 = { id: FT.uid(), name: 'Alarms', number: 2, bg: '#d6dde3', items: [] };
   hmi.screens.push(s2);
   const nav1 = add('button', 40, 420, 140, 44, { text: 'Alarms ▸', size: 15 }, { ev: { click: [{ fn: 'ActivateScreen', screen: s2.id }], press: [], release: [] } });
