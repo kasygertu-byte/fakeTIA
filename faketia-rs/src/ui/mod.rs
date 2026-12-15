@@ -39,3 +39,9 @@ pub fn drag_tip(ctx: &egui::Context, text: &str) {
         });
     }
 }
+
+/// Place a widget at `rect` without moving the parent's layout cursor (unlike `Ui::put`).
+pub fn place(ui: &mut egui::Ui, rect: egui::Rect, w: impl egui::Widget) -> egui::Response {
+    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(rect).layout(egui::Layout::left_to_right(egui::Align::Center)));
+    child.add_sized(rect.size(), w)
+}

@@ -319,7 +319,7 @@ pub fn show(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
     let online = core.is_online(&ed.dev);
     let blk_src = plc_of(core, ed).and_then(|p| p.block(&ed.obj)).cloned().unwrap();
     let same = core.block_state(&ed.dev, &blk_src) == Some(true);
-    if ed.mon && !online { ed.mon = false; }
+    let _ = online; // monitoring shows data only while online (the flag survives going online)
     let mon_map: Option<HashMap<String, Value>> = if ed.mon && same {
         core.sims.get(&ed.dev).map(|s| {
             let recent = s.mem.mon.get(&format!("b{}", blk_src.id)).map(|v| v.as_i64() as u64 + 50 >= s.scan).unwrap_or(false);
@@ -352,14 +352,14 @@ pub fn show(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
             ui.add_space(8.0);
             ui.label(RichText::new("Block title:").strong());
             if let Some(b) = blk_mut(core, ed) {
-                let r = ui.add(egui::TextEdit::singleline(&mut b.title).frame(egui::Frame::NONE).hint_text("Block title").desired_width(500.0));
+                let r = ui.add_sized([500.0, 20.0], egui::TextEdit::singleline(&mut b.title).frame(egui::Frame::NONE).hint_text("Block title"));
                 if r.changed() { core.mark("Title"); }
             }
         });
         ui.horizontal(|ui| {
             ui.add_space(70.0);
             if let Some(b) = blk_mut(core, ed) {
-                let r = ui.add(egui::TextEdit::singleline(&mut b.comment).frame(egui::Frame::NONE).hint_text(RichText::new("Comment").italics()).desired_width(500.0));
+                let r = ui.add_sized([500.0, 20.0], egui::TextEdit::singleline(&mut b.comment).frame(egui::Frame::NONE).hint_text(RichText::new("Comment").italics()));
                 if r.changed() { core.mark("Comment"); }
             }
         });
@@ -378,7 +378,7 @@ pub fn show(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
             let title_rect = Rect::from_min_max(Pos2::new(hr.left() + 100.0, hr.top() + 2.0), Pos2::new(hr.right() - 10.0, hr.bottom() - 2.0));
             if let Some(b) = blk_mut(core, ed) {
                 if let Some(n) = b.networks.iter_mut().find(|n| n.id == net.id) {
-                    let r = ui.put(title_rect, egui::TextEdit::singleline(&mut n.title).frame(egui::Frame::NONE).hint_text("....."));
+                    let r = crate::ui::place(ui, title_rect, egui::TextEdit::singleline(&mut n.title).frame(egui::Frame::NONE).hint_text("....."));
                     if r.changed() { core.mark("Network title"); }
                 }
             }
@@ -500,7 +500,7 @@ fn iface_editor(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
                 for (i, v) in list.iter_mut().enumerate() {
                     if v.sys { ui.label(""); } else if ui.add(egui::Button::new(RichText::new("\u{2715}").color(theme::RED)).frame(false)).on_hover_text("Delete").clicked() { del = Some(i); }
                     if v.sys { ui.label(&v.name); ui.label(&v.ty); ui.label(""); } else {
-                        changed |= ui.add(egui::TextEdit::singleline(&mut v.name).desired_width(160.0)).changed();
+                        changed |= ui.add_sized([160.0, 20.0], egui::TextEdit::singleline(&mut v.name)).changed();
                         egui::ComboBox::from_id_salt(("ty", &v.id)).width(120.0).selected_text(v.ty.clone()).show_ui(ui, |ui| {
                             for t in types::ELEMENTARY.iter().chain(types::SYSTEM.iter()).map(|s| s.to_string()).chain(fbs.iter().cloned()) {
                                 if ui.selectable_label(v.ty == t, &t).clicked() { v.ty = t; changed = true; }
@@ -508,14 +508,14 @@ fn iface_editor(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
                         });
                         changed |= ui.add_enabled(types::is_elementary(&v.ty), egui::TextEdit::singleline(&mut v.def).desired_width(90.0)).changed();
                     }
-                    changed |= ui.add(egui::TextEdit::singleline(&mut v.comment).desired_width(240.0)).changed();
+                    changed |= ui.add_sized([240.0, 20.0], egui::TextEdit::singleline(&mut v.comment)).changed();
                     ui.end_row();
                 }
                 if let Some(i) = del { list.remove(i); changed = true; }
                 ui.label("");
                 let key = ui.id().with(("addvar", sec));
                 let mut s: String = ui.data(|d| d.get_temp(key)).unwrap_or_default();
-                let r = ui.add(egui::TextEdit::singleline(&mut s).hint_text(RichText::new("<Add new>").italics()).desired_width(160.0));
+                let r = ui.add_sized([160.0, 20.0], egui::TextEdit::singleline(&mut s).hint_text(RichText::new("<Add new>").italics()));
                 if r.lost_focus() && !s.trim().is_empty() {
                     let n = s.trim().to_string();
                     let ok = n.chars().next().map(|c| c.is_ascii_alphabetic() || c == '_').unwrap_or(false) && n.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
@@ -540,7 +540,7 @@ fn op_editor(ed: &mut Ed, core: &mut Core, ui: &mut Ui, h: &HitR, plc: &Plc, blk
     let left = match h.anchor { a if a >= 1.0 => h.r.right() - w, a if a > 0.0 => h.r.center().x - w / 2.0, _ => h.r.left() };
     let r = Rect::from_min_size(Pos2::new(left, h.r.top() - 2.0), Vec2::new(w, 20.0));
     let id = egui::Id::new(("opedit", &oe.eid, &oe.key));
-    let resp = ui.put(r, egui::TextEdit::singleline(&mut oe.text).id(id).font(FontId::proportional(12.0)));
+    let resp = crate::ui::place(ui, r, egui::TextEdit::singleline(&mut oe.text).id(id).font(FontId::proportional(12.0)));
     if oe.fresh { resp.request_focus(); oe.fresh = false; }
     // autocomplete
     let q = oe.text.trim().trim_start_matches('"').to_lowercase();
@@ -653,7 +653,7 @@ fn pickers(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
                 for t in list { if ui.button(*t).clicked() { choose = Some(t.to_string()); } }
             } else {
                 ui.label(RichText::new("Instruction name:").size(11.0));
-                let r = ui.add(egui::TextEdit::singleline(&mut ed.new_text).desired_width(180.0).id(egui::Id::new(("boxpick", &eid))));
+                let r = ui.add_sized([180.0, 20.0], egui::TextEdit::singleline(&mut ed.new_text).id(egui::Id::new(("boxpick", &eid))));
                 r.request_focus();
                 let q = ed.new_text.trim().to_uppercase();
                 let items: Vec<&str> = lad::CATEGORIES.iter().flat_map(|c| c.1.iter().copied()).filter(|k| matches!(lad::spec(k).cls, Cls::Box | Cls::Cmp) && *k != "EMPTY").filter(|k| q.is_empty() || k.contains(&q) || lad::spec(k).name.to_uppercase().contains(&q)).collect();

@@ -100,7 +100,7 @@ pub fn show(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
         });
     });
     let online = core.is_online(&ed.dev);
-    if ed.mon && !online { ed.mon = false; }
+    let _ = online; // monitoring shows data only while online (the flag survives going online)
     let blk_src = core.proj.as_ref().and_then(|p| p.dev(&ed.dev)).and_then(|d| d.plc()).and_then(|p| p.block(&ed.obj)).cloned();
     let Some(blk_src) = blk_src else { return };
     let same = core.block_state(&ed.dev, &blk_src) == Some(true);

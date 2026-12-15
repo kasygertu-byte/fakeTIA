@@ -55,23 +55,27 @@ fn runtime_ui(core: &mut Core, ui: &mut egui::Ui, id: &str) {
         let has_ev = !it.ev.click.is_empty() || !it.ev.press.is_empty() || !it.ev.release.is_empty();
         let resp = ui.interact(r.intersect(disp), ui.id().with(("rti", &it.id)), Sense::click_and_drag());
         if has_ev || it.ty == "button" {
-            if resp.is_pointer_button_down_on() && rt.pressed.is_none() {
+            if (resp.is_pointer_button_down_on() || resp.clicked()) && rt.pressed.is_none() {
                 rt.pressed = Some(it.id.clone());
                 pending_fns.push((it.ev.press.clone(), "press"));
+                // press and release within one frame: keep it pressed briefly so the PLC sees it
+                rt.release_at = if resp.is_pointer_button_down_on() { None } else { Some(std::time::Instant::now() + std::time::Duration::from_millis(120)) };
             }
-            if any_released && rt.pressed.as_deref() == Some(it.id.as_str()) {
+            let tap_done = rt.release_at.map(|t| std::time::Instant::now() >= t).unwrap_or(false);
+            if ((any_released && rt.release_at.is_none()) || tap_done) && rt.pressed.as_deref() == Some(it.id.as_str()) {
                 rt.pressed = None;
+                let tapped = rt.release_at.take().is_some();
                 let sbwp: Vec<_> = it.ev.press.iter().filter(|f| f.func == "SetBitWhileKeyPressed").cloned().collect();
                 pending_fns.push((sbwp, "release"));
                 pending_fns.push((it.ev.release.clone(), "release"));
-                if resp.hovered() || resp.clicked() { pending_fns.push((it.ev.click.clone(), "click")); }
+                if tapped || resp.hovered() || resp.clicked() { pending_fns.push((it.ev.click.clone(), "click")); }
             }
         }
         match it.ty.as_str() {
             "iofield" if it.ps("mode") != "out" => {
                 if editing.is_some() {
                     let mut text = editing.unwrap();
-                    let er = ui.put(r, egui::TextEdit::singleline(&mut text).font(FontId::monospace((it.pf("size") as f32 * z).max(8.0))).horizontal_align(egui::Align::Max).id_salt(("rtedit", &it.id)));
+                    let er = crate::ui::place(ui, r, egui::TextEdit::singleline(&mut text).font(FontId::monospace((it.pf("size") as f32 * z).max(8.0))).horizontal_align(egui::Align::Max).id_salt(("rtedit", &it.id)));
                     er.request_focus();
                     let (enter, esc) = ui.input(|i| (i.key_pressed(egui::Key::Enter), i.key_pressed(egui::Key::Escape)));
                     if esc || er.lost_focus() && !enter { rt.edit = None; }

@@ -1,0 +1,1230 @@
+{
+ "format": "fakeTIA",
+ "version": 1,
+ "id": "lwk1r9ve",
+ "name": "Example_Motor",
+ "path": "~/Documents/Automation",
+ "author": "user",
+ "comment": "Example project",
+ "created": "2026-12-15T09:53:53.837Z",
+ "modified": "2026-12-15T09:53:53.838Z",
+ "devices": [
+  {
+   "id": "ivu4gjlc",
+   "kind": "plc",
+   "name": "PLC_1",
+   "model": "CPU 1214C DC/DC/DC",
+   "order": "6ES7 214-1AG40-0XB0",
+   "fw": "V4.4",
+   "io": {
+    "di": 14,
+    "dq": 10,
+    "ai": 2,
+    "aq": 0,
+    "diStart": 0,
+    "dqStart": 0,
+    "aiStart": 64,
+    "aqStart": 64
+   },
+   "ip": "192.168.0.1",
+   "subnet": "255.255.255.0",
+   "networked": true,
+   "clockMem": {
+    "on": true,
+    "byte": 0
+   },
+   "sysMem": {
+    "on": false,
+    "byte": 1
+   },
+   "cycleMax": 150,
+   "tagTables": [
+    {
+     "id": "gxoulv93",
+     "name": "Default tag table",
+     "tags": [
+      {
+       "id": "hb9lszhs",
+       "name": "Start_PB",
+       "type": "Bool",
+       "addr": "%I0.0",
+       "retain": false,
+       "hmiAccess": true,
+       "hmiWrite": true,
+       "hmiVisible": true,
+       "comment": "Start push button (NO)"
+      },
+      {
+       "id": "zgkdy59c",
+       "name": "Stop_PB",
+       "type": "Bool",
+       "addr": "%I0.1",
+       "retain": false,
+       "hmiAccess": true,
+       "hmiWrite": true,
+       "hmiVisible": true,
+       "comment": "Stop push button (NO contact in the field)"
+      },
+      {
+       "id": "t1yok3io",
+       "name": "Part_Sensor",
+       "type": "Bool",
+       "addr": "%I0.2",
+       "retain": false,
+       "hmiAccess": true,
+       "hmiWrite": true,
+       "hmiVisible": true,
+       "comment": "Part sensor"
+      },
+      {
+       "id": "l9bsbkg6",
+       "name": "Motor",
+       "type": "Bool",
+       "addr": "%Q0.0",
+       "retain": false,
+       "hmiAccess": true,
+       "hmiWrite": true,
+       "hmiVisible": true,
+       "comment": "Conveyor motor"
+      },
+      {
+       "id": "i3m2b2ry",
+       "name": "Lamp_Running",
+       "type": "Bool",
+       "addr": "%Q0.1",
+       "retain": false,
+       "hmiAccess": true,
+       "hmiWrite": true,
+       "hmiVisible": true,
+       "comment": "Running lamp"
+      },
+      {
+       "id": "w3zy625w",
+       "name": "Lamp_Batch_Done",
+       "type": "Bool",
+       "addr": "%Q0.2",
+       "retain": false,
+       "hmiAccess": true,
+       "hmiWrite": true,
+       "hmiVisible": true,
+       "comment": "Batch complete"
+      },
+      {
+       "id": "i8snqohq",
+       "name": "HMI_Start",
+       "type": "Bool",
+       "addr": "%M10.0",
+       "retain": false,
+       "hmiAccess": true,
+       "hmiWrite": true,
+       "hmiVisible": true,
+       "comment": "Start from HMI"
+      },
+      {
+       "id": "jv07o8jq",
+       "name": "HMI_Stop",
+       "type": "Bool",
+       "addr": "%M10.1",
+       "retain": false,
+       "hmiAccess": true,
+       "hmiWrite": true,
+       "hmiVisible": true,
+       "comment": "Stop from HMI"
+      },
+      {
+       "id": "h8b9jdfr",
+       "name": "HMI_Reset",
+       "type": "Bool",
+       "addr": "%M10.2",
+       "retain": false,
+       "hmiAccess": true,
+       "hmiWrite": true,
+       "hmiVisible": true,
+       "comment": "Reset counter from HMI"
+      },
+      {
+       "id": "87rxwv0k",
+       "name": "Clock_1Hz",
+       "type": "Bool",
+       "addr": "%M0.5",
+       "retain": false,
+       "hmiAccess": true,
+       "hmiWrite": true,
+       "hmiVisible": true,
+       "comment": "Clock memory 1 Hz"
+      },
+      {
+       "id": "p7y2a4ao",
+       "name": "Level_Raw",
+       "type": "Int",
+       "addr": "%IW64",
+       "retain": false,
+       "hmiAccess": true,
+       "hmiWrite": true,
+       "hmiVisible": true,
+       "comment": "Tank level analog input"
+      },
+      {
+       "id": "9276bn34",
+       "name": "Level_Percent",
+       "type": "Real",
+       "addr": "%MD20",
+       "retain": false,
+       "hmiAccess": true,
+       "hmiWrite": true,
+       "hmiVisible": true,
+       "comment": "Tank level in %"
+      },
+      {
+       "id": "1ixjhu3k",
+       "name": "Parts_Count",
+       "type": "Int",
+       "addr": "%MW30",
+       "retain": false,
+       "hmiAccess": true,
+       "hmiWrite": true,
+       "hmiVisible": true,
+       "comment": "Counted parts"
+      },
+      {
+       "id": "c0ch8q0o",
+       "name": "Norm_Level",
+       "type": "Real",
+       "addr": "%MD24",
+       "retain": false,
+       "hmiAccess": true,
+       "hmiWrite": true,
+       "hmiVisible": true,
+       "comment": "Normalized level"
+      }
+     ],
+     "consts": []
+    }
+   ],
+   "blocks": [
+    {
+     "id": "b3muh6pg",
+     "type": "OB",
+     "number": 1,
+     "name": "Main",
+     "lang": "LAD",
+     "title": "Main Program Sweep (Cycle)",
+     "comment": "",
+     "created": "2026-12-15T09:53:53.838Z",
+     "iface": {
+      "Input": [
+       {
+        "id": "stxl9b7v",
+        "name": "Initial_Call",
+        "type": "Bool",
+        "comment": "Initial call of this OB",
+        "sys": true
+       },
+       {
+        "id": "167mzykz",
+        "name": "Remanence",
+        "type": "Bool",
+        "comment": "=True, if remanent data are available",
+        "sys": true
+       }
+      ],
+      "Output": [],
+      "InOut": [],
+      "Static": [],
+      "Temp": [],
+      "Constant": []
+     },
+     "obKind": "ProgramCycle",
+     "cycleTime": 100,
+     "networks": [
+      {
+       "id": "ac5p4kkc",
+       "title": "Motor start/stop latch (Start from push button or HMI)",
+       "comment": "",
+       "rung": {
+        "t": "S",
+        "id": "7xjyopwm",
+        "items": [
+         {
+          "t": "P",
+          "id": "uqfsidfu",
+          "branches": [
+           {
+            "t": "S",
+            "id": "rxovx75a",
+            "items": [
+             {
+              "t": "E",
+              "id": "n3w5ls49",
+              "k": "NO",
+              "ops": {
+               "op": "\"Start_PB\""
+              }
+             }
+            ]
+           },
+           {
+            "t": "S",
+            "id": "quo4kofv",
+            "items": [
+             {
+              "t": "E",
+              "id": "5d9s1tiy",
+              "k": "NO",
+              "ops": {
+               "op": "\"HMI_Start\""
+              }
+             }
+            ]
+           },
+           {
+            "t": "S",
+            "id": "ymih911c",
+            "items": [
+             {
+              "t": "E",
+              "id": "ekwkjidv",
+              "k": "NO",
+              "ops": {
+               "op": "\"Motor\""
+              }
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "t": "E",
+          "id": "66sjxgby",
+          "k": "NC",
+          "ops": {
+           "op": "\"Stop_PB\""
+          }
+         },
+         {
+          "t": "E",
+          "id": "wf5zc1ur",
+          "k": "NC",
+          "ops": {
+           "op": "\"HMI_Stop\""
+          }
+         },
+         {
+          "t": "E",
+          "id": "elpuhx0w",
+          "k": "COIL",
+          "ops": {
+           "op": "\"Motor\""
+          }
+         }
+        ]
+       }
+      },
+      {
+       "id": "jdzfocoj",
+       "title": "Start-up delay timer (5 s)",
+       "comment": "",
+       "rung": {
+        "t": "S",
+        "id": "tohge2d8",
+        "items": [
+         {
+          "t": "E",
+          "id": "2zf70nis",
+          "k": "NO",
+          "ops": {
+           "op": "\"Motor\""
+          }
+         },
+         {
+          "t": "E",
+          "id": "jo9tjt4c",
+          "k": "TON",
+          "ops": {
+           "inst": "\"IEC_Timer_0_DB\"",
+           "PT": "T#5S"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "id": "5s0pab6a",
+       "title": "Running lamp: blinks during the first 5 s, then steady",
+       "comment": "",
+       "rung": {
+        "t": "S",
+        "id": "et07a4z8",
+        "items": [
+         {
+          "t": "E",
+          "id": "lrcjp96n",
+          "k": "NO",
+          "ops": {
+           "op": "\"Motor\""
+          }
+         },
+         {
+          "t": "P",
+          "id": "r2ee4d7a",
+          "branches": [
+           {
+            "t": "S",
+            "id": "e5s0gl6t",
+            "items": [
+             {
+              "t": "E",
+              "id": "uptne9u6",
+              "k": "NO",
+              "ops": {
+               "op": "\"IEC_Timer_0_DB\".Q"
+              }
+             }
+            ]
+           },
+           {
+            "t": "S",
+            "id": "kh1nkp6d",
+            "items": [
+             {
+              "t": "E",
+              "id": "h00ek5f6",
+              "k": "NO",
+              "ops": {
+               "op": "\"Clock_1Hz\""
+              }
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "t": "E",
+          "id": "w52prhwd",
+          "k": "COIL",
+          "ops": {
+           "op": "\"Lamp_Running\""
+          }
+         }
+        ]
+       }
+      },
+      {
+       "id": "6po90h7m",
+       "title": "Count parts (batch of 10)",
+       "comment": "",
+       "rung": {
+        "t": "S",
+        "id": "dczgykws",
+        "items": [
+         {
+          "t": "E",
+          "id": "3gxjgg2g",
+          "k": "NO",
+          "ops": {
+           "op": "\"Part_Sensor\""
+          }
+         },
+         {
+          "t": "E",
+          "id": "kqv6fq9h",
+          "k": "CTU",
+          "ops": {
+           "inst": "\"IEC_Counter_0_DB\"",
+           "R": "\"HMI_Reset\"",
+           "PV": "10",
+           "CV": "\"Parts_Count\""
+          }
+         },
+         {
+          "t": "E",
+          "id": "4c9ywcu8",
+          "k": "COIL",
+          "ops": {
+           "op": "\"Lamp_Batch_Done\""
+          }
+         }
+        ]
+       }
+      },
+      {
+       "id": "kfl68395",
+       "title": "Analog level scaling 0..27648 -> 0..100 %",
+       "comment": "",
+       "rung": {
+        "t": "S",
+        "id": "5yq8miow",
+        "items": [
+         {
+          "t": "E",
+          "id": "x9rp5624",
+          "k": "NORM_X",
+          "ops": {
+           "MIN": "0",
+           "VALUE": "\"Level_Raw\"",
+           "MAX": "27648",
+           "OUT": "\"Norm_Level\""
+          },
+          "dt": "Int"
+         },
+         {
+          "t": "E",
+          "id": "3ksrcyn2",
+          "k": "SCALE_X",
+          "ops": {
+           "MIN": "0.0",
+           "VALUE": "\"Norm_Level\"",
+           "MAX": "100.0",
+           "OUT": "\"Level_Percent\""
+          },
+          "dt": "Real"
+         }
+        ]
+       }
+      }
+     ],
+     "scl": ""
+    },
+    {
+     "id": "aen7fnhb",
+     "type": "DB",
+     "number": 1,
+     "name": "IEC_Timer_0_DB",
+     "lang": "DB",
+     "title": "",
+     "comment": "",
+     "created": "2026-12-15T09:53:53.839Z",
+     "vars": [],
+     "instanceOf": "IEC_TIMER",
+     "system": true
+    },
+    {
+     "id": "1qlia34s",
+     "type": "DB",
+     "number": 2,
+     "name": "IEC_Counter_0_DB",
+     "lang": "DB",
+     "title": "",
+     "comment": "",
+     "created": "2026-12-15T09:53:53.839Z",
+     "vars": [],
+     "instanceOf": "IEC_COUNTER",
+     "system": true
+    }
+   ],
+   "watchTables": [],
+   "comment": ""
+  },
+  {
+   "id": "kkmwwc0v",
+   "kind": "hmi",
+   "name": "HMI_1",
+   "model": "KTP700 Basic",
+   "order": "6AV2 123-2GB03-0AX0",
+   "fw": "17.0",
+   "w": 800,
+   "h": 480,
+   "keys": 8,
+   "ip": "192.168.0.2",
+   "networked": true,
+   "connections": [
+    {
+     "id": "h8brbzfm",
+     "name": "HMI_Connection_1",
+     "plcId": "ivu4gjlc",
+     "driver": "SIMATIC S7 1200"
+    }
+   ],
+   "tagTables": [
+    {
+     "id": "nic96tpo",
+     "name": "Default tag table",
+     "tags": [
+      {
+       "id": "git5mbcu",
+       "name": "HMI_Start",
+       "type": "Bool",
+       "conn": "HMI_Connection_1",
+       "plcTag": "\"HMI_Start\"",
+       "acq": "100 ms",
+       "comment": ""
+      },
+      {
+       "id": "yoqhng8z",
+       "name": "HMI_Stop",
+       "type": "Bool",
+       "conn": "HMI_Connection_1",
+       "plcTag": "\"HMI_Stop\"",
+       "acq": "100 ms",
+       "comment": ""
+      },
+      {
+       "id": "emmcd16e",
+       "name": "HMI_Reset",
+       "type": "Bool",
+       "conn": "HMI_Connection_1",
+       "plcTag": "\"HMI_Reset\"",
+       "acq": "100 ms",
+       "comment": ""
+      },
+      {
+       "id": "op57hqug",
+       "name": "Motor",
+       "type": "Bool",
+       "conn": "HMI_Connection_1",
+       "plcTag": "\"Motor\"",
+       "acq": "100 ms",
+       "comment": ""
+      },
+      {
+       "id": "z6m1u7ww",
+       "name": "Lamp_Running",
+       "type": "Bool",
+       "conn": "HMI_Connection_1",
+       "plcTag": "\"Lamp_Running\"",
+       "acq": "100 ms",
+       "comment": ""
+      },
+      {
+       "id": "b395lnj9",
+       "name": "Lamp_Batch_Done",
+       "type": "Bool",
+       "conn": "HMI_Connection_1",
+       "plcTag": "\"Lamp_Batch_Done\"",
+       "acq": "100 ms",
+       "comment": ""
+      },
+      {
+       "id": "cuka5srh",
+       "name": "Start_PB",
+       "type": "Bool",
+       "conn": "HMI_Connection_1",
+       "plcTag": "\"Start_PB\"",
+       "acq": "100 ms",
+       "comment": ""
+      },
+      {
+       "id": "1rvldpok",
+       "name": "Parts_Count",
+       "type": "Int",
+       "conn": "HMI_Connection_1",
+       "plcTag": "\"Parts_Count\"",
+       "acq": "100 ms",
+       "comment": ""
+      },
+      {
+       "id": "ns35dw9t",
+       "name": "Level_Percent",
+       "type": "Real",
+       "conn": "HMI_Connection_1",
+       "plcTag": "\"Level_Percent\"",
+       "acq": "100 ms",
+       "comment": ""
+      }
+     ]
+    }
+   ],
+   "screens": [
+    {
+     "id": "nhgxvhv8",
+     "name": "Root screen",
+     "number": 1,
+     "bg": "#d6dde3",
+     "items": [
+      {
+       "id": "bn2301n4",
+       "type": "rect",
+       "name": "Rectangle_1",
+       "x": 0,
+       "y": 0,
+       "w": 800,
+       "h": 50,
+       "p": {
+        "fill": "#2d4a5c",
+        "border": "#000000",
+        "bw": 0,
+        "radius": 0
+       },
+       "anim": {},
+       "ev": {
+        "click": [],
+        "press": [],
+        "release": []
+       }
+      },
+      {
+       "id": "2ax55orq",
+       "type": "text",
+       "name": "Text field_1",
+       "x": 16,
+       "y": 10,
+       "w": 500,
+       "h": 30,
+       "p": {
+        "text": "Conveyor control",
+        "size": 22,
+        "color": "#ffffff",
+        "fill": "transparent",
+        "bold": true,
+        "align": "left"
+       },
+       "anim": {},
+       "ev": {
+        "click": [],
+        "press": [],
+        "release": []
+       }
+      },
+      {
+       "id": "hj8qm5gi",
+       "type": "datetime",
+       "name": "Date/time field_1",
+       "x": 600,
+       "y": 12,
+       "w": 180,
+       "h": 26,
+       "p": {
+        "size": 13,
+        "fill": "#ffffff",
+        "color": "#000000"
+       },
+       "anim": {},
+       "ev": {
+        "click": [],
+        "press": [],
+        "release": []
+       }
+      },
+      {
+       "id": "oajiz57q",
+       "type": "button",
+       "name": "Button_1",
+       "x": 40,
+       "y": 90,
+       "w": 140,
+       "h": 56,
+       "p": {
+        "text": "START",
+        "size": 18,
+        "fill": "#7bd07b",
+        "color": "#000000"
+       },
+       "anim": {},
+       "ev": {
+        "press": [
+         {
+          "fn": "SetBitWhileKeyPressed",
+          "tag": "HMI_Start"
+         }
+        ],
+        "release": [],
+        "click": []
+       }
+      },
+      {
+       "id": "qhyi29qq",
+       "type": "button",
+       "name": "Button_2",
+       "x": 40,
+       "y": 160,
+       "w": 140,
+       "h": 56,
+       "p": {
+        "text": "STOP",
+        "size": 18,
+        "fill": "#f08080",
+        "color": "#000000"
+       },
+       "anim": {},
+       "ev": {
+        "press": [
+         {
+          "fn": "SetBitWhileKeyPressed",
+          "tag": "HMI_Stop"
+         }
+        ],
+        "release": [],
+        "click": []
+       }
+      },
+      {
+       "id": "v5zbd08w",
+       "type": "graphic",
+       "name": "Graphic view_1",
+       "x": 230,
+       "y": 80,
+       "w": 120,
+       "h": 110,
+       "p": {
+        "shape": "motor",
+        "color": "#9aa4ad"
+       },
+       "anim": {
+        "appearance": {
+         "tag": "Motor",
+         "rows": [
+          {
+           "v": "0",
+           "bg": "#9aa4ad"
+          },
+          {
+           "v": "1",
+           "bg": "#22c022"
+          }
+         ]
+        }
+       },
+       "ev": {
+        "click": [],
+        "press": [],
+        "release": []
+       }
+      },
+      {
+       "id": "6rjqazvn",
+       "type": "graphic",
+       "name": "Graphic view_2",
+       "x": 360,
+       "y": 120,
+       "w": 260,
+       "h": 60,
+       "p": {
+        "shape": "conveyor",
+        "color": "#7d8a96"
+       },
+       "anim": {},
+       "ev": {
+        "click": [],
+        "press": [],
+        "release": []
+       }
+      },
+      {
+       "id": "o0nkzqiu",
+       "type": "text",
+       "name": "Text field_2",
+       "x": 230,
+       "y": 195,
+       "w": 200,
+       "h": 22,
+       "p": {
+        "text": "Conveyor motor",
+        "size": 14,
+        "color": "#000000",
+        "fill": "transparent",
+        "bold": false,
+        "align": "left"
+       },
+       "anim": {},
+       "ev": {
+        "click": [],
+        "press": [],
+        "release": []
+       }
+      },
+      {
+       "id": "04vm2fdk",
+       "type": "circle",
+       "name": "Circle_1",
+       "x": 660,
+       "y": 90,
+       "w": 50,
+       "h": 50,
+       "p": {
+        "fill": "#5b646b",
+        "border": "#222222",
+        "bw": 2
+       },
+       "anim": {
+        "appearance": {
+         "tag": "Lamp_Running",
+         "rows": [
+          {
+           "v": "0",
+           "bg": "#5b646b"
+          },
+          {
+           "v": "1",
+           "bg": "#33ff33"
+          }
+         ]
+        }
+       },
+       "ev": {
+        "click": [],
+        "press": [],
+        "release": []
+       }
+      },
+      {
+       "id": "tslh3l1f",
+       "type": "text",
+       "name": "Text field_3",
+       "x": 625,
+       "y": 145,
+       "w": 130,
+       "h": 22,
+       "p": {
+        "text": "Running",
+        "size": 14,
+        "color": "#000000",
+        "fill": "transparent",
+        "bold": false,
+        "align": "center"
+       },
+       "anim": {},
+       "ev": {
+        "click": [],
+        "press": [],
+        "release": []
+       }
+      },
+      {
+       "id": "iilkh8ad",
+       "type": "text",
+       "name": "Text field_4",
+       "x": 40,
+       "y": 260,
+       "w": 170,
+       "h": 30,
+       "p": {
+        "text": "Parts counted:",
+        "size": 16,
+        "color": "#000000",
+        "fill": "transparent",
+        "bold": false,
+        "align": "left"
+       },
+       "anim": {},
+       "ev": {
+        "click": [],
+        "press": [],
+        "release": []
+       }
+      },
+      {
+       "id": "h51xytct",
+       "type": "iofield",
+       "name": "I/O field_1",
+       "x": 210,
+       "y": 260,
+       "w": 100,
+       "h": 30,
+       "p": {
+        "tag": "Parts_Count",
+        "mode": "out",
+        "fmt": "dec",
+        "dec": 0,
+        "unit": "",
+        "size": 16,
+        "fill": "#ffffff",
+        "color": "#000000",
+        "align": "right"
+       },
+       "anim": {},
+       "ev": {
+        "click": [],
+        "press": [],
+        "release": []
+       }
+      },
+      {
+       "id": "mm5iobgu",
+       "type": "button",
+       "name": "Button_3",
+       "x": 330,
+       "y": 255,
+       "w": 130,
+       "h": 40,
+       "p": {
+        "text": "Reset counter",
+        "size": 14,
+        "fill": "#dfe5ea",
+        "color": "#000000"
+       },
+       "anim": {},
+       "ev": {
+        "press": [
+         {
+          "fn": "SetBitWhileKeyPressed",
+          "tag": "HMI_Reset"
+         }
+        ],
+        "release": [],
+        "click": []
+       }
+      },
+      {
+       "id": "5slm17i7",
+       "type": "circle",
+       "name": "Circle_2",
+       "x": 480,
+       "y": 258,
+       "w": 34,
+       "h": 34,
+       "p": {
+        "fill": "#5b646b",
+        "border": "#222222",
+        "bw": 2
+       },
+       "anim": {
+        "appearance": {
+         "tag": "Lamp_Batch_Done",
+         "rows": [
+          {
+           "v": "0",
+           "bg": "#5b646b"
+          },
+          {
+           "v": "1",
+           "bg": "#ffcc00",
+           "flash": true
+          }
+         ]
+        }
+       },
+       "ev": {
+        "click": [],
+        "press": [],
+        "release": []
+       }
+      },
+      {
+       "id": "l6gf9u84",
+       "type": "text",
+       "name": "Text field_5",
+       "x": 520,
+       "y": 262,
+       "w": 150,
+       "h": 26,
+       "p": {
+        "text": "Batch done",
+        "size": 14,
+        "color": "#000000",
+        "fill": "transparent",
+        "bold": false,
+        "align": "left"
+       },
+       "anim": {},
+       "ev": {
+        "click": [],
+        "press": [],
+        "release": []
+       }
+      },
+      {
+       "id": "xtxcek8z",
+       "type": "text",
+       "name": "Text field_6",
+       "x": 40,
+       "y": 320,
+       "w": 170,
+       "h": 26,
+       "p": {
+        "text": "Tank level:",
+        "size": 16,
+        "color": "#000000",
+        "fill": "transparent",
+        "bold": false,
+        "align": "left"
+       },
+       "anim": {},
+       "ev": {
+        "click": [],
+        "press": [],
+        "release": []
+       }
+      },
+      {
+       "id": "4tlyf9zx",
+       "type": "iofield",
+       "name": "I/O field_2",
+       "x": 210,
+       "y": 318,
+       "w": 100,
+       "h": 30,
+       "p": {
+        "tag": "Level_Percent",
+        "mode": "out",
+        "fmt": "dec",
+        "dec": 1,
+        "unit": "%",
+        "size": 16,
+        "fill": "#ffffff",
+        "color": "#000000",
+        "align": "right"
+       },
+       "anim": {},
+       "ev": {
+        "click": [],
+        "press": [],
+        "release": []
+       }
+      },
+      {
+       "id": "tvlxg4fw",
+       "type": "graphic",
+       "name": "Graphic view_3",
+       "x": 660,
+       "y": 220,
+       "w": 110,
+       "h": 230,
+       "p": {
+        "shape": "tank",
+        "color": "#cfd9e2"
+       },
+       "anim": {},
+       "ev": {
+        "click": [],
+        "press": [],
+        "release": []
+       }
+      },
+      {
+       "id": "2z41mqwj",
+       "type": "bar",
+       "name": "Bar_1",
+       "x": 695,
+       "y": 250,
+       "w": 40,
+       "h": 170,
+       "p": {
+        "tag": "Level_Percent",
+        "min": 0,
+        "max": 100,
+        "color": "#2c74c9",
+        "fill": "#e7ebef",
+        "dir": "up"
+       },
+       "anim": {},
+       "ev": {
+        "click": [],
+        "press": [],
+        "release": []
+       }
+      },
+      {
+       "id": "cwnn50qg",
+       "type": "button",
+       "name": "Button_4",
+       "x": 40,
+       "y": 420,
+       "w": 140,
+       "h": 44,
+       "p": {
+        "text": "Alarms ▸",
+        "size": 15,
+        "fill": "#dfe5ea",
+        "color": "#000000"
+       },
+       "anim": {},
+       "ev": {
+        "click": [
+         {
+          "fn": "ActivateScreen",
+          "screen": "94vg6n2e"
+         }
+        ],
+        "press": [],
+        "release": []
+       }
+      }
+     ]
+    },
+    {
+     "id": "94vg6n2e",
+     "name": "Alarms",
+     "number": 2,
+     "bg": "#d6dde3",
+     "items": [
+      {
+       "id": "w8odxs6t",
+       "type": "alarmview",
+       "name": "Alarm view_1",
+       "x": 20,
+       "y": 60,
+       "w": 760,
+       "h": 330,
+       "p": {},
+       "anim": {},
+       "ev": {
+        "click": [],
+        "press": [],
+        "release": []
+       }
+      },
+      {
+       "id": "ll0ptjm7",
+       "type": "text",
+       "name": "Text field_7",
+       "x": 20,
+       "y": 15,
+       "w": 300,
+       "h": 34,
+       "p": {
+        "text": "Alarms",
+        "size": 22,
+        "color": "#000000",
+        "fill": "transparent",
+        "bold": true,
+        "align": "left"
+       },
+       "anim": {},
+       "ev": {
+        "click": [],
+        "press": [],
+        "release": []
+       }
+      },
+      {
+       "id": "hk33op3o",
+       "type": "button",
+       "name": "Button_5",
+       "x": 20,
+       "y": 410,
+       "w": 110,
+       "h": 44,
+       "p": {
+        "text": "◂ Back",
+        "size": 15,
+        "fill": "#dfe5ea",
+        "color": "#000000"
+       },
+       "anim": {},
+       "ev": {
+        "click": [
+         {
+          "fn": "ActivateScreen",
+          "screen": "nhgxvhv8"
+         }
+        ],
+        "press": [],
+        "release": []
+       }
+      }
+     ]
+    }
+   ],
+   "alarms": [
+    {
+     "id": 1,
+     "name": "Batch_done",
+     "text": "Batch of 10 parts completed - reset the counter",
+     "cls": "Warnings",
+     "tag": "Lamp_Batch_Done",
+     "bit": 0
+    },
+    {
+     "id": 2,
+     "name": "Start_pressed",
+     "text": "Start push button pressed (field)",
+     "cls": "Errors",
+     "tag": "Start_PB",
+     "bit": 0
+    }
+   ],
+   "startScreen": "nhgxvhv8",
+   "comment": ""
+  }
+ ]
+}

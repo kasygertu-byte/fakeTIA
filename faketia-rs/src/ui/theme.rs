@@ -82,7 +82,7 @@ pub fn setup(ctx: &egui::Context) {
         s.text_styles.insert(egui::TextStyle::Body, FontId::proportional(13.0));
         s.text_styles.insert(egui::TextStyle::Button, FontId::proportional(13.0));
         s.text_styles.insert(egui::TextStyle::Small, FontId::proportional(11.0));
-        s.text_styles.insert(egui::TextStyle::Heading, FontId::proportional(20.0));
+        s.text_styles.insert(egui::TextStyle::Heading, FontId::proportional(14.5));
         s.text_styles.insert(egui::TextStyle::Monospace, FontId::monospace(13.0));
     });
 }
@@ -167,7 +167,7 @@ pub fn tabs(ui: &mut Ui, labels: &[&str], cur: usize) -> Option<usize> {
 /// A label + widget form row with a fixed label width.
 pub fn form_row<R>(ui: &mut Ui, label: &str, add: impl FnOnce(&mut Ui) -> R) -> R {
     ui.horizontal(|ui| {
-        let (r, _) = ui.allocate_exact_size(Vec2::new(170.0, 22.0), Sense::hover());
+        let (r, _) = ui.allocate_exact_size(Vec2::new(205.0, 22.0), Sense::hover());
         ui.painter().text(r.left_center(), Align2::LEFT_CENTER, label, FontId::proportional(13.0), TEXT);
         add(ui)
     }).inner

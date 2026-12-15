@@ -261,6 +261,8 @@ pub struct Runtime {
     pub edit: Option<(String, String)>,
     /// item id currently pressed
     pub pressed: Option<String>,
+    /// a quick tap (press and release in one frame) is released at this time
+    pub release_at: Option<Instant>,
     refs: HashMap<String, Option<(String, Ref)>>,
 }
 
@@ -268,7 +270,7 @@ impl Runtime {
     pub fn new(dev: &Device) -> Runtime {
         let h = dev.hmi().unwrap();
         let screen = h.start_screen.clone().filter(|s| h.screens.iter().any(|x| &x.id == s)).or_else(|| h.screens.first().map(|s| s.id.clone())).unwrap_or_default();
-        Runtime { dev: dev.clone(), internal: HashMap::new(), alarms: BTreeMap::new(), screen_id: screen, msg: None, trends: HashMap::new(), t0: Instant::now(), stop: false, edit: None, pressed: None, refs: HashMap::new() }
+        Runtime { dev: dev.clone(), internal: HashMap::new(), alarms: BTreeMap::new(), screen_id: screen, msg: None, trends: HashMap::new(), t0: Instant::now(), stop: false, edit: None, pressed: None, release_at: None, refs: HashMap::new() }
     }
     fn hmi(&self) -> &model::Hmi { self.dev.hmi().unwrap() }
     pub fn tag_def(&self, name: &str) -> Option<&HmiTag> { self.hmi().all_tags().find(|t| t.name == name) }
@@ -612,5 +614,21 @@ mod tests {
         assert_eq!(trigger_addr(&p, hmi, &a), "%M30.1");
         let a0 = Alarm { tag: "Parts_Count".into(), bit: 0.0, ..Default::default() };
         assert_eq!(trigger_addr(&p, hmi, &a0), "%M31.0");
+    }
+}
+
+#[cfg(test)]
+mod web_compat {
+    /// A project saved by the web version loads, compiles and runs.
+    #[test]
+    fn loads_web_version_file() {
+        let p = crate::model::load_project(std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/web_example.ftia"))).expect("load");
+        let plc = p.plcs().next().unwrap();
+        let c = crate::plc::compile(plc);
+        assert!(c.ok, "{:?}", c.msgs.iter().map(|m| &m.text).collect::<Vec<_>>());
+        let hmi = p.hmis().next().unwrap();
+        let hc = super::compile(&p, hmi);
+        assert!(hc.ok, "{:?}", hc.msgs.iter().map(|m| &m.text).collect::<Vec<_>>());
+        assert!(hmi.hmi().unwrap().screens[0].items.len() > 10);
     }
 }

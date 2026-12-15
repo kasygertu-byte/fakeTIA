@@ -24,7 +24,7 @@ pub fn paint_plc(p: &egui::Painter, r: Rect, model: &str, leds: Option<Leds>) {
     let s = face.height() / 100.0;
     let (run, err) = leds.as_ref().map(|l| (Some(l.run), l.err)).unwrap_or((None, false));
     for (i, (label, on)) in [("RUN/STOP", run.map(|r| if r { Color32::from_rgb(0x33, 0xcc, 0x33) } else { Color32::from_rgb(0xf0, 0xa0, 0x20) })), ("ERROR", if err { Some(Color32::from_rgb(0xee, 0x33, 0x33)) } else { None }), ("MAINT", None)].iter().enumerate() {
-        let x = face.left() + 6.0 + i as f32 * face.width() * 0.2;
+        let x = face.left() + 6.0 + i as f32 * face.width() * 0.32;
         let lr = Rect::from_min_size(Pos2::new(x, face.top() + 6.0 * s), Vec2::new(10.0 * s.max(0.6), 6.0 * s.max(0.6)));
         p.rect_filled(lr, 1, on.unwrap_or(Color32::from_rgb(0x55, 0x5e, 0x66)));
         p.text(Pos2::new(lr.right() + 3.0, lr.center().y), Align2::LEFT_CENTER, *label, FontId::proportional((7.0 * s).max(6.0)), Color32::from_rgb(0x22, 0x22, 0x22));

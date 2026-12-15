@@ -200,7 +200,7 @@ fn row(app: &mut App, ui: &mut Ui, n: &Node, depth: usize) {
     let renaming = app.tree.rename.as_ref().filter(|(k, _)| *k == n.key).map(|(_, t)| t.clone());
     if let Some(mut text) = renaming {
         let er = Rect::from_min_size(egui::pos2(x0 + 33.0, r.top() + 1.0), Vec2::new(200.0, 18.0));
-        let resp = ui.put(er, egui::TextEdit::singleline(&mut text).id_salt(("ren", &n.key)));
+        let resp = crate::ui::place(ui, er, egui::TextEdit::singleline(&mut text).id_salt(("ren", &n.key)));
         resp.request_focus();
         let enter = ui.input(|i| i.key_pressed(egui::Key::Enter));
         let esc = ui.input(|i| i.key_pressed(egui::Key::Escape));

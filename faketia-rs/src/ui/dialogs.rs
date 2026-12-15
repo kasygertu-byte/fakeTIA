@@ -101,6 +101,12 @@ fn frame(ctx: &Context, id: &str, title: &str, width: f32, buttons: &[(&str, boo
     pressed
 }
 
+/// Fixed-height vertical separator (a plain separator would grow to the modal's unbounded height).
+fn vsep(ui: &mut egui::Ui, h: f32) {
+    let (r, _) = ui.allocate_exact_size(Vec2::new(12.0, h), Sense::hover());
+    ui.painter().vline(r.center().x, r.y_range(), Stroke::new(1.0, theme::LINE));
+}
+
 pub fn show(app: &mut App, ctx: &Context) {
     let Some(top) = app.core.dialogs.last().cloned() else { return };
     let idx = app.core.dialogs.len() - 1;
@@ -132,7 +138,7 @@ pub fn show(app: &mut App, ctx: &Context) {
             }
         }
         Dialog::AddDevice(mut d) => {
-            let r = frame(ctx, "adddev", "Add new device", 860.0, &[("OK", true), ("Cancel", false)], |ui| add_device_ui(ui, &mut d));
+            let r = frame(ctx, "adddev", "Add new device", 900.0, &[("OK", true), ("Cancel", false)], |ui| add_device_ui(ui, &mut d));
             app.core.dialogs[idx] = Dialog::AddDevice(d.clone());
             match r {
                 Some(0) => { app.core.dialogs.pop(); create_device(app, &d); return; }
@@ -161,7 +167,7 @@ pub fn show(app: &mut App, ctx: &Context) {
                         ui.add_space(14.0);
                         if ui.add_enabled(blk_is_fb, egui::Button::selectable(c.use_multi, RichText::new("  Multi instance").size(14.0))).clicked() { c.use_multi = true; }
                     });
-                    ui.separator();
+                    vsep(ui, 150.0);
                     ui.vertical(|ui| {
                         theme::form_row(ui, "Name (single instance):", |ui| ui.add_enabled(!c.use_multi, egui::TextEdit::singleline(&mut c.single).desired_width(220.0)));
                         theme::form_row(ui, "Number:", |ui| ui.add_enabled(!c.use_multi, egui::TextEdit::singleline(&mut c.number).desired_width(80.0)));
@@ -236,7 +242,7 @@ fn add_device_ui(ui: &mut egui::Ui, d: &mut AddDev) {
                 ui.add_space(6.0);
             }
         });
-        ui.separator();
+        vsep(ui, 400.0);
         ui.vertical(|ui| {
             ui.set_width(330.0);
             egui::ScrollArea::vertical().id_salt("cat").max_height(380.0).show(ui, |ui| {
@@ -261,7 +267,7 @@ fn add_device_ui(ui: &mut egui::Ui, d: &mut AddDev) {
                 }
             });
         });
-        ui.separator();
+        vsep(ui, 400.0);
         ui.vertical(|ui| {
             let Some(it) = model::catalog_find(d.kind, &d.model) else { return };
             ui.label(RichText::new("Device:").color(theme::MUTED));
@@ -315,7 +321,7 @@ fn add_block_ui(ui: &mut egui::Ui, b: &mut AddBlk, plc: &model::Plc) {
                 ui.add_space(4.0);
             }
         });
-        ui.separator();
+        vsep(ui, 300.0);
         ui.vertical(|ui| {
             let base = match b.ty.as_str() { "OB" => "Main", "DB" => "Data_block_1", _ => "Block_1" };
             let names: Vec<String> = plc.blocks.iter().map(|x| x.name.clone()).collect();
@@ -550,7 +556,7 @@ fn download_ui(app: &mut App, ctx: &Context, d: &mut Dl) -> bool {
                     for (ic, t, m, a) in rows {
                         let (r, _) = ui.allocate_exact_size(Vec2::splat(16.0), Sense::hover());
                         super::icons::paint(ui.painter(), r, ic);
-                        ui.label(t); ui.add(egui::Label::new(m).wrap()); ui.label(a); ui.end_row();
+                        ui.label(t); ui.label(m); ui.label(a); ui.end_row();
                     }
                 });
             }

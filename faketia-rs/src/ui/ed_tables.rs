@@ -57,16 +57,16 @@ pub fn tags(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
                         let mut del = None;
                         for (i, c) in plcx.tag_tables[*ti].consts.iter_mut().enumerate() {
                             if del_btn(ui, i + 1) { del = Some(i); }
-                            changed |= ui.add(egui::TextEdit::singleline(&mut c.name).desired_width(170.0)).changed();
+                            changed |= ui.add_sized([170.0, 20.0], egui::TextEdit::singleline(&mut c.name)).changed();
                             changed |= type_combo(ui, ("ct", &c.id), &mut c.ty, TAG_TYPES);
-                            changed |= ui.add(egui::TextEdit::singleline(&mut c.value).desired_width(100.0)).changed();
-                            changed |= ui.add(egui::TextEdit::singleline(&mut c.comment).desired_width(260.0)).changed();
+                            changed |= ui.add_sized([100.0, 20.0], egui::TextEdit::singleline(&mut c.value)).changed();
+                            changed |= ui.add_sized([260.0, 20.0], egui::TextEdit::singleline(&mut c.comment)).changed();
                             ui.end_row();
                         }
                         if let Some(i) = del { plcx.tag_tables[*ti].consts.remove(i); changed = true; }
                     }
                     ui.label("");
-                    let r = ui.add(egui::TextEdit::singleline(&mut ed.new_text).hint_text(RichText::new("<Add new>").italics()).desired_width(170.0));
+                    let r = ui.add_sized([170.0, 20.0], egui::TextEdit::singleline(&mut ed.new_text).hint_text(RichText::new("<Add new>").italics()));
                     if r.lost_focus() && !ed.new_text.trim().is_empty() {
                         let n = ed.new_text.trim().to_string();
                         if !valid_ident(&n) { err = Some("Invalid name.".into()); } else if let Some(ti) = tables.first() { plcx.tag_tables[*ti].consts.push(Const { id: uid(), name: n, ty: "Int".into(), value: "0".into(), comment: String::new() }); changed = true; }
@@ -79,7 +79,7 @@ pub fn tags(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
             let all = ed.obj == "*";
             let mut cols = vec!["", "Name"];
             if all { cols.push("Tag table"); }
-            cols.extend(["Data type", "Address", "Retain", "Acces- sible", "Writ- able", "Visible"]);
+            cols.extend(["Data type", "Address", "Retain", "Accessible", "Writable", "Visible"]);
             if mon { cols.push("Monitor value"); }
             cols.push("Comment");
             let names_all: Vec<String> = plcx.all_tags().map(|t| t.name.to_lowercase()).collect();
@@ -94,7 +94,7 @@ pub fn tags(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
                     for (i, g) in plcx.tag_tables[ti].tags.iter_mut().enumerate() {
                         if del_btn(ui, k + 1) { del = Some(i); }
                         let mut name = g.name.clone();
-                        let r = ui.add(egui::TextEdit::singleline(&mut name).desired_width(170.0));
+                        let r = ui.add_sized([170.0, 20.0], egui::TextEdit::singleline(&mut name));
                         if r.changed() {
                             let n = name.trim();
                             if !n.is_empty() && !n.contains('"') && (n.eq_ignore_ascii_case(&g.name) || !names_all.contains(&n.to_lowercase())) { g.name = n.to_string(); changed = true; }
@@ -103,21 +103,21 @@ pub fn tags(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
                         let mut ty = g.ty.clone();
                         if type_combo(ui, ("tt", &g.id), &mut ty, TAG_TYPES) { g.addr = types::addr_retype(&g.addr, &ty); g.ty = ty; changed = true; }
                         let bad = Addr::parse(&g.addr).map(|a| types::size_for(&g.ty) != Some(a.size)).unwrap_or(true);
-                        let r = ui.add(egui::TextEdit::singleline(&mut g.addr).desired_width(80.0).text_color(if bad { theme::RED } else { theme::TEXT }));
+                        let r = ui.add_sized([80.0, 20.0], egui::TextEdit::singleline(&mut g.addr).text_color(if bad { theme::RED } else { theme::TEXT }));
                         if r.lost_focus() { g.addr = types::addr_norm(&g.addr); changed = true; }
                         changed |= ui.checkbox(&mut g.retain, "").changed();
                         changed |= ui.checkbox(&mut g.hmi_access, "").changed();
                         changed |= ui.checkbox(&mut g.hmi_write, "").changed();
                         changed |= ui.checkbox(&mut g.hmi_visible, "").changed();
                         if mon { ui.label(RichText::new(sim_vals.get(k).cloned().flatten().unwrap_or_default()).color(Color32::from_rgb(0x10, 0x70, 0x10)).monospace()); }
-                        changed |= ui.add(egui::TextEdit::singleline(&mut g.comment).desired_width(260.0)).changed();
+                        changed |= ui.add_sized([260.0, 20.0], egui::TextEdit::singleline(&mut g.comment)).changed();
                         ui.end_row();
                         k += 1;
                     }
                     if let Some(i) = del { plcx.tag_tables[ti].tags.remove(i); changed = true; }
                 }
                 ui.label("");
-                let r = ui.add(egui::TextEdit::singleline(&mut ed.new_text).hint_text(RichText::new("<Add new>").italics()).desired_width(170.0));
+                let r = ui.add_sized([170.0, 20.0], egui::TextEdit::singleline(&mut ed.new_text).hint_text(RichText::new("<Add new>").italics()));
                 if r.lost_focus() && !ed.new_text.trim().is_empty() {
                     let n = ed.new_text.trim().to_string();
                     if n.contains('"') { err = Some("Invalid tag name.".into()); }
@@ -186,18 +186,18 @@ pub fn db(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
                 let allr: Vec<&str> = all.iter().map(|s| s.as_str()).collect();
                 for (i, v) in blk.vars.iter_mut().enumerate() {
                     if del_btn(ui, i + 1) { del = Some(i); }
-                    changed |= ui.add(egui::TextEdit::singleline(&mut v.name).desired_width(160.0)).changed();
+                    changed |= ui.add_sized([160.0, 20.0], egui::TextEdit::singleline(&mut v.name)).changed();
                     changed |= type_combo(ui, ("dbt", &v.id), &mut v.ty, &allr);
                     let bad = !v.start.is_empty() && types::is_elementary(&v.ty) && types::parse_value(&v.ty, &v.start).is_err();
-                    changed |= ui.add_enabled(types::is_elementary(&v.ty), egui::TextEdit::singleline(&mut v.start).desired_width(90.0).text_color(if bad { theme::RED } else { theme::TEXT })).changed();
+                    changed |= ui.add_enabled_ui(types::is_elementary(&v.ty), |ui| ui.add_sized([90.0, 20.0], egui::TextEdit::singleline(&mut v.start).text_color(if bad { theme::RED } else { theme::TEXT }))).inner.changed();
                     if mon { ui.label(RichText::new(vals.get(i).cloned().unwrap_or_default()).color(Color32::from_rgb(0x10, 0x70, 0x10)).monospace()); }
                     changed |= ui.checkbox(&mut v.retain, "").changed();
-                    changed |= ui.add(egui::TextEdit::singleline(&mut v.comment).desired_width(260.0)).changed();
+                    changed |= ui.add_sized([260.0, 20.0], egui::TextEdit::singleline(&mut v.comment)).changed();
                     ui.end_row();
                 }
                 if let Some(i) = del { blk.vars.remove(i); changed = true; }
                 ui.label("");
-                let r = ui.add(egui::TextEdit::singleline(&mut ed.new_text).hint_text(RichText::new("<Add new>").italics()).desired_width(160.0));
+                let r = ui.add_sized([160.0, 20.0], egui::TextEdit::singleline(&mut ed.new_text).hint_text(RichText::new("<Add new>").italics()));
                 if r.lost_focus() && !ed.new_text.trim().is_empty() {
                     let n = ed.new_text.trim().to_string();
                     if !valid_ident(&n) || blk.vars.iter().any(|x| x.name.eq_ignore_ascii_case(&n)) { err = Some("Invalid or duplicate name.".to_string()); }
@@ -252,7 +252,7 @@ pub fn watch(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
                 let mut del = None;
                 for (i, row) in w.rows.iter_mut().enumerate() {
                     if del_btn(ui, i + 1) { del = Some(i); }
-                    let r = ui.add(egui::TextEdit::singleline(&mut row.op).desired_width(180.0));
+                    let r = ui.add_sized([180.0, 20.0], egui::TextEdit::singleline(&mut row.op));
                     if r.lost_focus() { changed = true; }
                     let res = resolved.get(i);
                     ui.label(RichText::new(res.and_then(|r| r.addr.clone()).unwrap_or_default()).color(theme::MUTED));
@@ -261,14 +261,14 @@ pub fn watch(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
                     let mv = vals.get(i).cloned().unwrap_or_default();
                     let err = res.and_then(|r| r.err.clone());
                     if let Some(e) = err.filter(|_| !row.op.trim().is_empty()) { ui.label(RichText::new("invalid").color(theme::RED)).on_hover_text(e); } else { ui.label(RichText::new(mv).color(Color32::from_rgb(0x10, 0x70, 0x10)).monospace()); }
-                    changed |= ui.add(egui::TextEdit::singleline(&mut row.modv).desired_width(90.0)).changed();
+                    changed |= ui.add_sized([90.0, 20.0], egui::TextEdit::singleline(&mut row.modv)).changed();
                     changed |= ui.checkbox(&mut row.chk, "").changed();
-                    changed |= ui.add(egui::TextEdit::singleline(&mut row.comment).desired_width(200.0)).changed();
+                    changed |= ui.add_sized([200.0, 20.0], egui::TextEdit::singleline(&mut row.comment)).changed();
                     ui.end_row();
                 }
                 if let Some(i) = del { w.rows.remove(i); changed = true; }
                 ui.label("");
-                let r = ui.add(egui::TextEdit::singleline(&mut ed.new_text).hint_text(RichText::new("<Add new>").italics()).desired_width(180.0));
+                let r = ui.add_sized([180.0, 20.0], egui::TextEdit::singleline(&mut ed.new_text).hint_text(RichText::new("<Add new>").italics()));
                 if r.lost_focus() && !ed.new_text.trim().is_empty() {
                     let mut op = ed.new_text.trim().to_string();
                     if !op.starts_with('"') && !op.starts_with('%') && plcs.find_tag(&op).is_some() { op = format!("\"{op}\""); }
@@ -317,7 +317,7 @@ pub fn hmi_tags(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
                         k += 1;
                         if del_btn(ui, k) { del = Some(i); }
                         let mut name = g.name.clone();
-                        if ui.add(egui::TextEdit::singleline(&mut name).desired_width(150.0)).changed() {
+                        if ui.add_sized([150.0, 20.0], egui::TextEdit::singleline(&mut name)).changed() {
                             let n = name.trim().to_string();
                             if !n.is_empty() && (n.eq_ignore_ascii_case(&g.name) || !names.contains(&n.to_lowercase())) { renames.push((g.name.clone(), n.clone())); g.name = n; changed = true; }
                         }
@@ -332,7 +332,7 @@ pub fn hmi_tags(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
                         ui.label(pl.map(|x| x.name.clone()).unwrap_or_default());
                         let res = pl.map(|x| plc::resolve(x.plc().unwrap(), None, &g.plc_tag, false));
                         let bad = res.as_ref().map(|r| r.err.is_some()).unwrap_or(false);
-                        let r = ui.add_enabled(!g.conn.is_empty(), egui::TextEdit::singleline(&mut g.plc_tag).desired_width(170.0).text_color(if bad { theme::RED } else { theme::TEXT }));
+                        let r = ui.add_enabled_ui(!g.conn.is_empty(), |ui| ui.add_sized([170.0, 20.0], egui::TextEdit::singleline(&mut g.plc_tag).text_color(if bad { theme::RED } else { theme::TEXT }))).inner;
                         if r.lost_focus() {
                             if let Some(x) = pl { let rr = plc::resolve(x.plc().unwrap(), None, &g.plc_tag, false); if rr.err.is_none() { g.ty = rr.ty; } }
                             changed = true;
@@ -341,13 +341,13 @@ pub fn hmi_tags(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
                         let mut acq = if g.acq.is_empty() { "100 ms".to_string() } else { g.acq.clone() };
                         egui::ComboBox::from_id_salt(("acq", &g.id)).width(70.0).selected_text(acq.clone()).show_ui(ui, |ui| { for a in ["100 ms", "500 ms", "1 s", "2 s"] { if ui.selectable_label(acq == a, a).clicked() { acq = a.into(); } } });
                         if acq != g.acq { g.acq = acq; changed = true; }
-                        changed |= ui.add(egui::TextEdit::singleline(&mut g.comment).desired_width(200.0)).changed();
+                        changed |= ui.add_sized([200.0, 20.0], egui::TextEdit::singleline(&mut g.comment)).changed();
                         ui.end_row();
                     }
                     if let Some(i) = del { hm.tag_tables[ti].tags.remove(i); changed = true; }
                 }
                 ui.label("");
-                let r = ui.add(egui::TextEdit::singleline(&mut ed.new_text).hint_text(RichText::new("<Add new>").italics()).desired_width(150.0));
+                let r = ui.add_sized([150.0, 20.0], egui::TextEdit::singleline(&mut ed.new_text).hint_text(RichText::new("<Add new>").italics()));
                 if r.lost_focus() && !ed.new_text.trim().is_empty() {
                     let n = ed.new_text.trim().to_string();
                     if names.contains(&n.to_lowercase()) { err = Some("A tag with this name already exists.".to_string()); }
@@ -381,7 +381,7 @@ pub fn hmi_conn(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
                 for (i, c) in h.connections.iter_mut().enumerate() {
                     if del_btn(ui, i + 1) { del = Some(i); }
                     let old = c.name.clone();
-                    if ui.add(egui::TextEdit::singleline(&mut c.name).desired_width(150.0)).lost_focus() && c.name != old { renames.push((old, c.name.clone())); changed = true; }
+                    if ui.add_sized([150.0, 20.0], egui::TextEdit::singleline(&mut c.name)).lost_focus() && c.name != old { renames.push((old, c.name.clone())); changed = true; }
                     ui.label(&c.driver);
                     let cur = c.plc_id.clone();
                     egui::ComboBox::from_id_salt(("cp", &c.id)).width(120.0).selected_text(plcs.iter().find(|x| x.0 == cur).map(|x| x.1.clone()).unwrap_or("?".into())).show_ui(ui, |ui| {
@@ -436,13 +436,13 @@ pub fn alarms(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
                         if del_btn(ui, i + 1) { del = Some(i); }
                         let mut id = a.id as i64;
                         if ui.add(egui::DragValue::new(&mut id).range(1..=9999)).changed() { a.id = id as f64; changed = true; }
-                        changed |= ui.add(egui::TextEdit::singleline(&mut a.name).desired_width(120.0)).changed();
-                        changed |= ui.add(egui::TextEdit::singleline(&mut a.text).desired_width(280.0)).changed();
+                        changed |= ui.add_sized([120.0, 20.0], egui::TextEdit::singleline(&mut a.name)).changed();
+                        changed |= ui.add_sized([280.0, 20.0], egui::TextEdit::singleline(&mut a.text)).changed();
                         let mut cls = if a.cls.is_empty() { "Errors".to_string() } else { a.cls.clone() };
                         egui::ComboBox::from_id_salt(("acl", i)).width(90.0).selected_text(cls.clone()).show_ui(ui, |ui| { for c in ["Errors", "Warnings"] { if ui.selectable_label(cls == c, c).clicked() { cls = c.into(); } } });
                         if cls != a.cls { a.cls = cls; changed = true; }
                         let mut t = a.tag.clone();
-                        let r = ui.add(egui::TextEdit::singleline(&mut t).desired_width(150.0).hint_text("<none>"));
+                        let r = ui.add_sized([150.0, 20.0], egui::TextEdit::singleline(&mut t).hint_text("<none>"));
                         if r.changed() { a.tag = t.clone(); }
                         if r.lost_focus() { bind = Some((i, t)); }
                         let mut bit = a.bit as i64;
@@ -452,7 +452,7 @@ pub fn alarms(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
                     }
                     if let Some(i) = del { h.alarms.remove(i); changed = true; }
                     ui.label(""); ui.label("");
-                    let r = ui.add(egui::TextEdit::singleline(&mut ed.new_text).hint_text(RichText::new("<Add new>").italics()).desired_width(120.0));
+                    let r = ui.add_sized([120.0, 20.0], egui::TextEdit::singleline(&mut ed.new_text).hint_text(RichText::new("<Add new>").italics()));
                     if r.lost_focus() && !ed.new_text.trim().is_empty() {
                         let n = ed.new_text.trim().to_string();
                         let id = h.alarms.iter().map(|a| a.id as i64).max().unwrap_or(0) + 1;

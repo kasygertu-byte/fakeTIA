@@ -69,9 +69,9 @@ pub fn windows(app: &mut App, ctx: &Context) {
                         p.text(egui::pos2(lx + 20.0, y), Align2::LEFT_CENTER, *label, FontId::proportional(10.5), Color32::WHITE);
                     }
                     let bx = r.right() - 70.0;
-                    let b1 = ui.put(Rect::from_min_size(egui::pos2(bx, r.top() + 14.0), Vec2::new(60.0, 22.0)), egui::Button::new("RUN"));
-                    let b2 = ui.put(Rect::from_min_size(egui::pos2(bx, r.top() + 40.0), Vec2::new(60.0, 22.0)), egui::Button::new("STOP"));
-                    let b3 = ui.put(Rect::from_min_size(egui::pos2(bx, r.top() + 66.0), Vec2::new(60.0, 22.0)), egui::Button::new("MRES"));
+                    let b1 = crate::ui::place(ui, Rect::from_min_size(egui::pos2(bx, r.top() + 14.0), Vec2::new(60.0, 22.0)), egui::Button::new("RUN"));
+                    let b2 = crate::ui::place(ui, Rect::from_min_size(egui::pos2(bx, r.top() + 40.0), Vec2::new(60.0, 22.0)), egui::Button::new("STOP"));
+                    let b3 = crate::ui::place(ui, Rect::from_min_size(egui::pos2(bx, r.top() + 66.0), Vec2::new(60.0, 22.0)), egui::Button::new("MRES"));
                     if b1.clicked() { sim.set_mode(true, false); }
                     if b2.clicked() { sim.set_mode(false, false); }
                     if b3.clicked() { mres = true; }
