@@ -63,7 +63,7 @@ pub struct Ed {
 impl Ed {
     pub fn new(kind: EdKind, dev: &str, obj: &str) -> Ed {
         Ed {
-            kind, dev: dev.into(), obj: obj.into(), id: egui::Id::new(("ed", model::uid())),
+            kind, dev: dev.into(), obj: obj.into(), id: egui::Id::unique(("ed", model::uid())),
             sel: LadSel::None, mon: false, op_edit: None, collapsed: HashSet::new(), iface_open: false, scroll_to: None, box_pick: None,
             scl_line: None, tab: 0, new_text: String::new(), new_text2: String::new(),
             hsel: vec![], zoom: 1.0, grid: true, sdrag: None,

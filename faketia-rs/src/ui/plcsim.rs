@@ -41,7 +41,7 @@ pub fn windows(app: &mut App, ctx: &Context) {
         if !app.core.sims.contains_key(&id) { app.core.simwins.remove(&id); continue; }
         let mut open = true;
         let screen = ctx.content_rect();
-        egui::Window::new(format!("PLCSIM - {}", dev.name)).id(egui::Id::new(("plcsim", &id))).open(&mut open).default_size([390.0, 560.0]).default_pos([screen.right() - 420.0, 70.0]).resizable(true).collapsible(true)
+        egui::Window::new(format!("PLCSIM - {}", dev.name)).id(egui::Id::unique(("plcsim", &id))).open(&mut open).default_size([390.0, 560.0]).default_pos([screen.right() - 420.0, 70.0]).resizable(true).collapsible(true)
             .frame(egui::Frame::window(&ctx.global_style()).inner_margin(0))
             .show(ctx, |ui| {
                 let plc = dev.plc().unwrap();

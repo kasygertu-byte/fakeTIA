@@ -36,7 +36,7 @@ pub fn template(k: &str) -> Option<&'static str> {
     })
 }
 
-fn text_id(ed: &Ed) -> egui::Id { egui::Id::new(("scltext", ed.id)) }
+fn text_id(ed: &Ed) -> egui::Id { egui::Id::unique(("scltext", ed.id)) }
 
 /// Insert text at the remembered cursor position.
 pub fn insert_text(ed: &mut Ed, core: &mut Core, txt: &str) {

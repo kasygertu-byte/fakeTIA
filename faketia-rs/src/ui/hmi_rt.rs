@@ -13,7 +13,7 @@ pub fn windows(app: &mut App, ctx: &Context) {
     for id in ids {
         let title = app.core.rts.get(&id).map(|r| format!("RT Simulator - {}", r.dev.name)).unwrap_or_default();
         let mut open = true;
-        egui::Window::new(title).id(egui::Id::new(("rt", &id))).open(&mut open).default_pos([60.0, 50.0]).resizable(false).collapsible(true)
+        egui::Window::new(title).id(egui::Id::unique(("rt", &id))).open(&mut open).default_pos([60.0, 50.0]).resizable(false).collapsible(true)
             .frame(egui::Frame::window(&ctx.global_style()).inner_margin(0).fill(Color32::from_rgb(0x8d, 0x99, 0xa4)))
             .show(ctx, |ui| runtime_ui(&mut app.core, ui, &id));
         if !open { app.core.rts.remove(&id); }
@@ -53,7 +53,7 @@ fn runtime_ui(core: &mut Core, ui: &mut egui::Ui, id: &str) {
         if !anim.visible || it.visible == Some(false) { continue; }
         // interaction
         let has_ev = !it.ev.click.is_empty() || !it.ev.press.is_empty() || !it.ev.release.is_empty();
-        let resp = ui.interact(r.intersect(disp), ui.id().with(("rti", &it.id)), Sense::click_and_drag());
+        let resp = ui.interact(r.intersect(disp), ui.scope_id().with(("rti", &it.id)), Sense::click_and_drag());
         if has_ev || it.ty == "button" {
             if (resp.is_pointer_button_down_on() || resp.clicked()) && rt.pressed.is_none() {
                 rt.pressed = Some(it.id.clone());
@@ -75,7 +75,7 @@ fn runtime_ui(core: &mut Core, ui: &mut egui::Ui, id: &str) {
             "iofield" if it.ps("mode") != "out" => {
                 if editing.is_some() {
                     let mut text = editing.unwrap();
-                    let er = crate::ui::place(ui, r, egui::TextEdit::singleline(&mut text).font(FontId::monospace((it.pf("size") as f32 * z).max(8.0))).horizontal_align(egui::Align::Max).id_salt(("rtedit", &it.id)));
+                    let er = crate::ui::place(ui, r, egui::TextEdit::singleline(&mut text).font(FontId::monospace((it.pf("size") as f32 * z).max(8.0))).align(egui::Align2::RIGHT_CENTER).id_salt(("rtedit", &it.id)));
                     er.request_focus();
                     let (enter, esc) = ui.input(|i| (i.key_pressed(egui::Key::Enter), i.key_pressed(egui::Key::Escape)));
                     if esc || er.lost_focus() && !enter { rt.edit = None; }
@@ -93,7 +93,7 @@ fn runtime_ui(core: &mut Core, ui: &mut egui::Ui, id: &str) {
                 if resp.clicked() { rt.edit = if menu_open { None } else { Some((it.id.clone(), "\u{0}menu".into())) }; }
                 if menu_open {
                     let mut chosen: Option<Value> = None;
-                    let ar = egui::Area::new(ui.id().with(("symmenu", &it.id))).order(egui::Order::Foreground).fixed_pos(r.left_bottom()).show(ui.ctx(), |ui| {
+                    let ar = egui::Area::new(ui.scope_id().with(("symmenu", &it.id))).order(egui::Order::Foreground).fixed_pos(r.left_bottom()).show(ui.ctx(), |ui| {
                         egui::Frame::popup(ui.style()).show(ui, |ui| {
                             ui.set_min_width(r.width());
                             for (v, t) in hmi::parse_list(&it.ps("list")) {

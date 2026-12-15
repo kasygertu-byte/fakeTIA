@@ -151,7 +151,7 @@ pub fn netview(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
     let mut open: Option<String> = None;
     for d in &devs {
         let r = Rect::from_min_size(pos(d), Vec2::new(150.0, 60.0));
-        let resp = ui.interact(r, ui.id().with(("nd", &d.id)), Sense::click_and_drag());
+        let resp = ui.interact(r, ui.scope_id().with(("nd", &d.id)), Sense::click_and_drag());
         let sel = core.sel == Sel::Device(d.id.clone());
         painter.rect(r, 3, Color32::from_rgb(0xf3, 0xf6, 0xf8), Stroke::new(if sel { 2.0 } else { 1.0 }, if sel { theme::TEAL2 } else { Color32::from_rgb(0x8e, 0x9b, 0xa7) }), StrokeKind::Inside);
         painter.text(r.min + Vec2::new(8.0, 12.0), Align2::LEFT_CENTER, &d.name, FontId::proportional(13.0), theme::TEXT);
@@ -160,7 +160,7 @@ pub fn netview(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
         icons::paint(&painter, Rect::from_min_size(r.right_top() + Vec2::new(-24.0, 6.0), Vec2::splat(16.0)), if d.dtype() == DevType::Plc { "plc" } else { "hmi" });
         let port = Rect::from_min_size(Pos2::new(r.left() + 20.0, r.bottom() - 2.0), Vec2::new(12.0, 12.0));
         painter.rect_filled(port, 1, theme::GREEN);
-        let presp = ui.interact(port.expand(3.0), ui.id().with(("port", &d.id)), Sense::click());
+        let presp = ui.interact(port.expand(3.0), ui.scope_id().with(("port", &d.id)), Sense::click());
         if presp.clicked() { if let Some(dd) = core.proj.as_mut().and_then(|p| p.dev_mut(&d.id)) { dd.networked = !dd.networked; core.mark("Network"); } }
         let presp = presp.on_hover_text("Click the green port to connect/disconnect the device to PN/IE_1");
         let _ = presp;

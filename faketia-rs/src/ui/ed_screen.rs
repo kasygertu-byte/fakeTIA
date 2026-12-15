@@ -120,7 +120,7 @@ pub fn show(ed: &mut Ed, core: &mut Core, ui: &mut Ui, _tc: &mut TcState) {
                 }
             }
         }
-        let resp = ui.interact(disp, ui.id().with(("canvas", ed.id)), Sense::click_and_drag());
+        let resp = ui.interact(disp, ui.scope_id().with(("canvas", ed.id)), Sense::click_and_drag());
         let pointer = resp.interact_pointer_pos().or(ui.ctx().pointer_hover_pos());
         let item_at = |pp: Pos2| scr.items.iter().rev().find(|it| to_screen(it).expand(2.0).contains(pp)).map(|i| i.id.clone());
         let shift = ui.input(|i| i.modifiers.shift || i.modifiers.command);
@@ -217,7 +217,7 @@ pub fn show(ed: &mut Ed, core: &mut Core, ui: &mut Ui, _tc: &mut TcState) {
 
 /// Tag input for HMI objects. Typing a PLC tag creates a connected HMI tag. Returns true if `target` changed.
 pub fn hmi_tag_field(ui: &mut Ui, core: &mut Core, dev: &str, target: &mut String, id: impl std::hash::Hash + std::fmt::Debug) -> bool {
-    let eid = egui::Id::new(("htf", id));
+    let eid = egui::Id::unique(("htf", id));
     let mut text: String = ui.data(|d| d.get_temp(eid)).unwrap_or_else(|| target.clone());
     let r = ui.add(egui::TextEdit::singleline(&mut text).id(eid.with("te")).hint_text("<none>").desired_width(220.0));
     let mut commit: Option<String> = None;
@@ -354,7 +354,7 @@ fn general(core: &mut Core, ui: &mut Ui, dev: &str, it: &mut Item, _h: &model::H
 }
 
 fn appearance(ui: &mut Ui, it: &mut Item) {
-    let mut color = |ui: &mut Ui, it: &mut Item, label: &str, key: &str| { let mut v = it.ps(key); theme::form_row(ui, label, |ui| { if theme::color_edit(ui, &mut v) { it.set_s(key, &v); } }); };
+    let color = |ui: &mut Ui, it: &mut Item, label: &str, key: &str| { let mut v = it.ps(key); theme::form_row(ui, label, |ui| { if theme::color_edit(ui, &mut v) { it.set_s(key, &v); } }); };
     if it.p.contains_key("fill") { color(ui, it, "Background color", "fill"); }
     if it.p.contains_key("color") { let l = match it.ty.as_str() { "graphic" => "Color", "bar" => "Bar color", _ => "Text / line color" }; color(ui, it, l, "color"); }
     if it.p.contains_key("border") { color(ui, it, "Border color", "border"); f_row(ui, it, "Border width", "bw"); }

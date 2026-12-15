@@ -20,7 +20,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
         let w = ui.painter().layout_no_wrap(label.into(), FontId::proportional(13.0), theme::TEXT).size().x + 34.0;
         let tr = Rect::from_min_size(egui::pos2(x - w, r.top() + 2.0), Vec2::new(w, r.height() - 3.0));
         x -= w + 4.0;
-        let resp = ui.interact(tr, ui.id().with(label), Sense::click());
+        let resp = ui.interact(tr, ui.scope_id().with(label), Sense::click());
         let on = core.insp_tab == tab;
         ui.painter().rect(tr, 2, if on { Color32::WHITE } else if resp.hovered() { theme::HOVER } else { theme::HEAD }, Stroke::new(1.0, if on { theme::LINE } else { Color32::TRANSPARENT }), egui::StrokeKind::Inside);
         icons::paint(ui.painter(), Rect::from_min_size(tr.left_center() + Vec2::new(8.0, -8.0), Vec2::splat(16.0)), icon);

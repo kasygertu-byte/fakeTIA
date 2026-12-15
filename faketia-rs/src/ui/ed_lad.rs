@@ -513,7 +513,7 @@ fn iface_editor(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
                 }
                 if let Some(i) = del { list.remove(i); changed = true; }
                 ui.label("");
-                let key = ui.id().with(("addvar", sec));
+                let key = ui.scope_id().with(("addvar", sec));
                 let mut s: String = ui.data(|d| d.get_temp(key)).unwrap_or_default();
                 let r = ui.add_sized([160.0, 20.0], egui::TextEdit::singleline(&mut s).hint_text(RichText::new("<Add new>").italics()));
                 if r.lost_focus() && !s.trim().is_empty() {
@@ -539,7 +539,7 @@ fn op_editor(ed: &mut Ed, core: &mut Core, ui: &mut Ui, h: &HitR, plc: &Plc, blk
     let w = (h.r.width() + 30.0).max(140.0);
     let left = match h.anchor { a if a >= 1.0 => h.r.right() - w, a if a > 0.0 => h.r.center().x - w / 2.0, _ => h.r.left() };
     let r = Rect::from_min_size(Pos2::new(left, h.r.top() - 2.0), Vec2::new(w, 20.0));
-    let id = egui::Id::new(("opedit", &oe.eid, &oe.key));
+    let id = egui::Id::unique(("opedit", &oe.eid, &oe.key));
     let resp = crate::ui::place(ui, r, egui::TextEdit::singleline(&mut oe.text).id(id).font(FontId::proportional(12.0)));
     if oe.fresh { resp.request_focus(); oe.fresh = false; }
     // autocomplete
@@ -645,7 +645,7 @@ fn pickers(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
     let Some((nid, eid, pos, kind)) = ed.box_pick.clone() else { return };
     let mut done = false;
     let mut choose: Option<String> = None;
-    let area = egui::Area::new(ui.id().with(("pick", &eid))).order(egui::Order::Foreground).fixed_pos(pos).show(ui.ctx(), |ui| {
+    let area = egui::Area::new(ui.scope_id().with(("pick", &eid))).order(egui::Order::Foreground).fixed_pos(pos).show(ui.ctx(), |ui| {
         egui::Frame::popup(ui.style()).show(ui, |ui| {
             if kind == "dt" {
                 let is_conv = plc_of(core, ed).and_then(|p| p.block(&ed.obj)).and_then(|b| b.networks.iter().find(|n| n.id == nid)).and_then(|n| lad::elem(&n.rung, &eid)).map(|e| e.k == "CONV").unwrap_or(false);
@@ -653,7 +653,7 @@ fn pickers(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
                 for t in list { if ui.button(*t).clicked() { choose = Some(t.to_string()); } }
             } else {
                 ui.label(RichText::new("Instruction name:").size(11.0));
-                let r = ui.add_sized([180.0, 20.0], egui::TextEdit::singleline(&mut ed.new_text).id(egui::Id::new(("boxpick", &eid))));
+                let r = ui.add_sized([180.0, 20.0], egui::TextEdit::singleline(&mut ed.new_text).id(egui::Id::unique(("boxpick", &eid))));
                 r.request_focus();
                 let q = ed.new_text.trim().to_uppercase();
                 let items: Vec<&str> = lad::CATEGORIES.iter().flat_map(|c| c.1.iter().copied()).filter(|k| matches!(lad::spec(k).cls, Cls::Box | Cls::Cmp) && *k != "EMPTY").filter(|k| q.is_empty() || k.contains(&q) || lad::spec(k).name.to_uppercase().contains(&q)).collect();

@@ -38,7 +38,7 @@ pub fn vtabs(app: &mut App, ui: &mut Ui) {
         let galley = ui.painter().layout_no_wrap(t.to_string(), FontId::proportional(13.0), theme::TEXT);
         let h = galley.size().x + 20.0;
         let r = Rect::from_min_size(egui::pos2(x, y), Vec2::new(26.0, h));
-        let resp = ui.interact(r, ui.id().with(("vt", c)), Sense::click());
+        let resp = ui.interact(r, ui.scope_id().with(("vt", c)), Sense::click());
         let on = app.tc == *c;
         ui.painter().rect_filled(r, 0, if on { Color32::WHITE } else if resp.hovered() { theme::HOVER } else { Color32::from_rgb(0xdd, 0xe4, 0xea) });
         ui.painter().hline(r.x_range(), r.bottom(), Stroke::new(1.0, theme::LINE));

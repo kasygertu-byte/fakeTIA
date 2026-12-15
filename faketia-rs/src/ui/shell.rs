@@ -206,7 +206,7 @@ fn editor_area(app: &mut App, ui: &mut Ui) {
         if k + 1 < parts.len() { let rr = p.text(egui::pos2(x, r.center().y), Align2::LEFT_CENTER, "\u{25B8}", FontId::proportional(10.0), theme::MUTED); x = rr.right() + 6.0; }
     }
     let close = Rect::from_center_size(egui::pos2(r.right() - 14.0, r.center().y), Vec2::splat(18.0));
-    let cr = ui.interact(close, ui.id().with("closeed"), Sense::click());
+    let cr = ui.interact(close, ui.scope_id().with("closeed"), Sense::click());
     ui.painter().text(close.center(), Align2::CENTER_CENTER, "\u{2715}", FontId::proportional(13.0), if cr.hovered() { theme::RED } else { theme::TEXT });
     if cr.clicked() { app.core.act(Action::CloseEditor(i)); }
     let App { core, eds, tc_state, .. } = app;

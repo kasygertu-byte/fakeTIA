@@ -276,7 +276,7 @@ pub fn timer_step(k: &str, t: &mut Value, inp: bool, now: f64, r: bool) -> bool 
     let mut running = gb(t, "_r");
     let mut start = gf(t, "_s");
     let prev = gb(t, "_p");
-    let mut q;
+    let q;
     match k {
         "TON" => {
             if inp { if !running { running = true; start = now; } et = (now - start).min(pt); q = et >= pt; }
@@ -501,7 +501,7 @@ fn exec_elem(e: &Elem, pin: bool, x: &mut dyn Ctx) -> bool {
     if !pin { return false; }
     let dt = c.dt.as_str();
     let mut eno = true;
-    let mut out = |x: &mut dyn Ctx, n: &str, v: Value| {
+    let out = |x: &mut dyn Ctx, n: &str, v: Value| {
         if let Some(o) = r.get(n) { x.wr(o, v); let rv = x.rd(o); if mon { x.mon(format!("v{}.{}", e.id, n), rv); } }
     };
     match k {

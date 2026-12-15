@@ -34,7 +34,7 @@ pub enum Drag {
 /// Small label following the pointer while dragging.
 pub fn drag_tip(ctx: &egui::Context, text: &str) {
     if let Some(p) = ctx.pointer_latest_pos() {
-        egui::Area::new(egui::Id::new("drag_tip")).order(egui::Order::Tooltip).fixed_pos(p + egui::vec2(14.0, 10.0)).interactable(false).show(ctx, |ui| {
+        egui::Area::new(egui::Id::unique("drag_tip")).order(egui::Order::Tooltip).fixed_pos(p + egui::vec2(14.0, 10.0)).interactable(false).show(ctx, |ui| {
             egui::Frame::popup(ui.style()).show(ui, |ui| { ui.label(text); });
         });
     }

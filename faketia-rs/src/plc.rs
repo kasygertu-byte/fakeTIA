@@ -563,7 +563,7 @@ impl Sim {
         obs.sort_by(|a, b| a.number.partial_cmp(&b.number).unwrap());
         let mut abort: Option<String> = None;
         let first = self.first;
-        let mut run = |sim: &mut Sim, ob: &Block, abort: &mut Option<String>| {
+        let run = |sim: &mut Sim, ob: &Block, abort: &mut Option<String>| {
             if abort.is_some() { return; }
             let mut vars = BTreeMap::new();
             vars.insert("Initial_Call".to_string(), Value::Bool(first));

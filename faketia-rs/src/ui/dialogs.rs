@@ -77,7 +77,7 @@ impl Dialog {
 /// Dialog frame: title bar + body + button row. Returns which button was pressed (index) if any.
 fn frame(ctx: &Context, id: &str, title: &str, width: f32, buttons: &[(&str, bool)], body: impl FnOnce(&mut egui::Ui)) -> Option<usize> {
     let mut pressed = None;
-    let resp = egui::Modal::new(Id::new(("dlg", id))).frame(egui::Frame::new().fill(Color32::from_rgb(0xf3, 0xf5, 0xf7)).stroke(Stroke::new(1.0, Color32::from_rgb(0x5d, 0x6f, 0x80))).corner_radius(2)).show(ctx, |ui| {
+    let resp = egui::Modal::new(Id::unique(("dlg", id))).frame(egui::Frame::new().fill(Color32::from_rgb(0xf3, 0xf5, 0xf7)).stroke(Stroke::new(1.0, Color32::from_rgb(0x5d, 0x6f, 0x80))).corner_radius(2)).show(ctx, |ui| {
         ui.set_width(width);
         let (r, _) = ui.allocate_exact_size(Vec2::new(width, 28.0), Sense::hover());
         ui.painter().rect_filled(r, 0, Color32::from_rgb(0x2a, 0x42, 0x53));

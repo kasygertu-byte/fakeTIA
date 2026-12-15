@@ -466,7 +466,7 @@ pub fn build_example(p: &mut Project, hmi_id: &str, plc_id: &str) {
     let s1id = h.screens[0].id.clone();
     let mut dev = dev_snapshot;
     let mut items: Vec<Item> = vec![];
-    let mut add = |dev: &mut Device, items: &mut Vec<Item>, ty: &str, x: f64, y: f64, w: f64, hh: f64, props: serde_json::Value| -> usize {
+    let add = |dev: &mut Device, items: &mut Vec<Item>, ty: &str, x: f64, y: f64, w: f64, hh: f64, props: serde_json::Value| -> usize {
         let mut it = new_item(dev, ty, x, y);
         it.w = w; it.h = hh;
         if let Some(o) = props.as_object() { for (k, v) in o { it.p.insert(k.clone(), v.clone()); } }

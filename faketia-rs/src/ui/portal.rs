@@ -61,7 +61,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     let mut y = full.top() + 80.0;
     for (k, label, icon) in CATS {
         let r = Rect::from_min_size(egui::pos2(full.left() + 18.0, y), Vec2::new(210.0, 60.0));
-        let resp = ui.interact(r, ui.id().with(("cat", k)), Sense::click());
+        let resp = ui.interact(r, ui.scope_id().with(("cat", k)), Sense::click());
         let on = app.portal.cat == *k;
         let enabled = has || *k == "start";
         let p = ui.painter();
@@ -80,7 +80,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     let mut y = full.top() + 80.0;
     for (k, label, enabled) in &acts {
         let r = Rect::from_min_size(egui::pos2(ax, y), Vec2::new(230.0, 30.0));
-        let resp = ui.interact(r, ui.id().with(("act", k)), Sense::click());
+        let resp = ui.interact(r, ui.scope_id().with(("act", k)), Sense::click());
         let on = app.portal.act == *k;
         let p = ui.painter();
         if on { p.rect_filled(r, 2, Color32::from_rgb(0xf3, 0xf6, 0xf8)); } else if resp.hovered() && *enabled { p.rect_filled(r, 2, Color32::from_rgba_unmultiplied(255, 255, 255, 25)); }
@@ -97,7 +97,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     let by = full.bottom() - 30.0;
     if has {
         let r = Rect::from_min_size(egui::pos2(full.left() + 20.0, by - 12.0), Vec2::new(140.0, 24.0));
-        let resp = ui.interact(r, ui.id().with("toproj"), Sense::click());
+        let resp = ui.interact(r, ui.scope_id().with("toproj"), Sense::click());
         ui.painter().text(r.left_center(), Align2::LEFT_CENTER, "\u{25B8} Project view", FontId::proportional(15.0), if resp.hovered() { Color32::WHITE } else { Color32::from_rgb(0x9f, 0xe3, 0xea) });
         if resp.clicked() { app.core.act(Action::ShowProject); }
         let p = app.core.proj();
