@@ -15,6 +15,17 @@ Both read the same `.ftia` project files.
 
 ![Ladder online](screenshots/2-ladder-online-plcsim.png)
 
+## Download (no compiling)
+
+| System | Download | Start |
+|---|---|---|
+| Windows 10/11 (64-bit) | [FakeTIA-windows-x64.zip](https://github.com/kasygertu-byte/fakeTIA/releases/latest/download/FakeTIA-windows-x64.zip) | Unzip, double-click `FakeTIA.exe` |
+| Linux x86_64 | [FakeTIA-linux-x64.tar.gz](https://github.com/kasygertu-byte/fakeTIA/releases/latest/download/FakeTIA-linux-x64.tar.gz) | Extract, run `./faketia` |
+
+All releases: [Releases page](https://github.com/kasygertu-byte/fakeTIA/releases). Windows may show "Windows protected your PC" because the program is not signed: click **More info > Run anyway**. If the window stays black, run it with OpenGL: `set FAKETIA_RENDERER=glow && FakeTIA.exe`.
+
+The downloads are built and tested by GitHub Actions (`.github/workflows/release.yml`). To publish a new release: **Actions > Build FakeTIA > Run workflow** (keep "publish" ticked and set the version), or push a tag such as `v0.2.0`.
+
 ## Native edition (Rust) on Linux
 
 Requires Rust (`curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`).
