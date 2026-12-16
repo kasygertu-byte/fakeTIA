@@ -6,7 +6,6 @@ description = "FakeTIA - PLC and HMI practice simulator (native Rust/egui)"
 license = "MIT"
 
 [dependencies]
-eframe = { version = "0.38", default-features = false, features = ["glow", "default_fonts", "x11", "wayland"] }
 egui = "0.38"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -14,9 +13,18 @@ rfd = "0.18"
 dirs = "6"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 
+# Linux: OpenGL (glow) with X11 and Wayland
+[target.'cfg(not(windows))'.dependencies]
+eframe = { version = "0.38", default-features = false, features = ["glow", "default_fonts", "x11", "wayland"] }
+
+# Windows: wgpu (DirectX 12 / Vulkan, with the WARP software fallback) plus glow as an alternative
+[target.'cfg(windows)'.dependencies]
+eframe = { version = "0.38", default-features = false, features = ["wgpu", "glow", "default_fonts"] }
+
 [profile.release]
 opt-level = 3
 lto = "thin"
+strip = true
 
 [profile.dev]
 opt-level = 1

@@ -1,4 +1,7 @@
 //! FakeTIA - PLC and HMI practice simulator (native Rust edition).
+
+// No console window on Windows (release builds).
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 //! Independent training tool; not affiliated with any PLC vendor.
 
 // Some model/helper API is kept for completeness even where the UI does not use it yet.
@@ -19,6 +22,7 @@ fn main() -> eframe::Result<()> {
     let file = args.iter().skip(1).find(|a| !a.starts_with("--")).cloned();
     let opts = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default().with_inner_size([1600.0, 950.0]).with_min_inner_size([1000.0, 640.0]).with_title("FakeTIA").with_app_id("faketia").with_icon(std::sync::Arc::new(icon())),
+        renderer: renderer(),
         ..Default::default()
     };
     eframe::run_native("FakeTIA", opts, Box::new(move |cc| {
@@ -44,3 +48,11 @@ fn icon() -> egui::IconData {
     for (i, c) in [[0x33, 0xdd, 0x33, 255], [0xf3, 0xc0, 0x3c, 255]].iter().enumerate() { for y in 44..50 { for x in 10 + i * 12..16 + i * 12 { px(x, y, *c); } } }
     egui::IconData { rgba, width: n as u32, height: n as u32 }
 }
+
+/// Windows uses wgpu (DirectX 12/Vulkan) by default; set FAKETIA_RENDERER=glow to use OpenGL instead.
+#[cfg(windows)]
+fn renderer() -> eframe::Renderer {
+    if std::env::var("FAKETIA_RENDERER").map(|v| v.eq_ignore_ascii_case("glow")).unwrap_or(false) { eframe::Renderer::Glow } else { eframe::Renderer::Wgpu }
+}
+#[cfg(not(windows))]
+fn renderer() -> eframe::Renderer { eframe::Renderer::Glow }
