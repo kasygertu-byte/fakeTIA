@@ -35,15 +35,15 @@ pub fn vtabs(app: &mut App, ui: &mut Ui) {
     let x = ui.max_rect().left();
     for c in cards {
         let t = title(c);
-        let galley = ui.painter().layout_no_wrap(t.to_string(), FontId::proportional(13.0), theme::TEXT);
+        let galley = ui.painter().layout_no_wrap(t.to_string(), FontId::proportional(13.0), theme::text());
         let h = galley.size().x + 20.0;
         let r = Rect::from_min_size(egui::pos2(x, y), Vec2::new(26.0, h));
         let resp = ui.interact(r, ui.scope_id().with(("vt", c)), Sense::click());
         let on = app.tc == *c;
-        ui.painter().rect_filled(r, 0, if on { Color32::WHITE } else if resp.hovered() { theme::HOVER } else { Color32::from_rgb(0xdd, 0xe4, 0xea) });
-        ui.painter().hline(r.x_range(), r.bottom(), Stroke::new(1.0, theme::LINE));
+        ui.painter().rect_filled(r, 0, if on { theme::content() } else if resp.hovered() { theme::hover() } else { theme::head() });
+        ui.painter().hline(r.x_range(), r.bottom(), Stroke::new(1.0, theme::line()));
         let pos = egui::pos2(r.left() + 6.0 + galley.size().y * 0.0 + 14.0, r.top() + 10.0);
-        ui.painter().add(TextShape::new(pos, galley, theme::TEXT).with_angle(std::f32::consts::FRAC_PI_2));
+        ui.painter().add(TextShape::new(pos, galley, theme::text()).with_angle(std::f32::consts::FRAC_PI_2));
         if resp.clicked() { app.tc = c.to_string(); }
         y += h;
     }
@@ -98,20 +98,20 @@ fn instructions(app: &mut App, ui: &mut Ui) {
             let key = format!("cat:{cat}");
             let open = app.tc_state.open.contains(&key);
             let (r, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 20.0), Sense::click());
-            if resp.hovered() { ui.painter().rect_filled(r, 0, theme::HOVER); }
-            ui.painter().text(r.left_center() + Vec2::new(10.0, 0.0), Align2::LEFT_CENTER, if open { "\u{25E2}" } else { "\u{25B7}" }, FontId::proportional(9.0), theme::MUTED);
+            if resp.hovered() { ui.painter().rect_filled(r, 0, theme::hover()); }
+            ui.painter().text(r.left_center() + Vec2::new(10.0, 0.0), Align2::LEFT_CENTER, if open { "\u{25E2}" } else { "\u{25B7}" }, FontId::proportional(9.0), theme::muted());
             icons::paint(ui.painter(), Rect::from_min_size(r.min + Vec2::new(22.0, 2.0), Vec2::splat(16.0)), "folder");
-            ui.painter().text(r.left_center() + Vec2::new(44.0, 0.0), Align2::LEFT_CENTER, *cat, FontId::proportional(13.0), theme::TEXT);
+            ui.painter().text(r.left_center() + Vec2::new(44.0, 0.0), Align2::LEFT_CENTER, *cat, FontId::proportional(13.0), theme::text());
             if resp.clicked() { if open { app.tc_state.open.remove(&key); } else { app.tc_state.open.insert(key.clone()); } }
             if !open { continue; }
             for k in items.iter() {
                 let sp = lad::spec(k);
                 let (main, desc) = match sp.cls { lad::Cls::Box | lad::Cls::Cmp => (if sp.cls == lad::Cls::Cmp { sp.name } else { k }, sp.desc), _ => (sp.short, sp.name) };
                 let (r, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 20.0), Sense::click_and_drag());
-                if resp.hovered() { ui.painter().rect_filled(r, 0, theme::HOVER); }
+                if resp.hovered() { ui.painter().rect_filled(r, 0, theme::hover()); }
                 icons::paint(ui.painter(), Rect::from_min_size(r.min + Vec2::new(30.0, 2.0), Vec2::splat(16.0)), instr_icon(k));
-                ui.painter().text(r.left_center() + Vec2::new(52.0, 0.0), Align2::LEFT_CENTER, main, FontId::proportional(13.0), theme::TEXT);
-                ui.painter().text(r.left_center() + Vec2::new(130.0, 0.0), Align2::LEFT_CENTER, desc, FontId::proportional(12.0), theme::MUTED);
+                ui.painter().text(r.left_center() + Vec2::new(52.0, 0.0), Align2::LEFT_CENTER, main, FontId::proportional(13.0), theme::text());
+                ui.painter().text(r.left_center() + Vec2::new(130.0, 0.0), Align2::LEFT_CENTER, desc, FontId::proportional(12.0), theme::muted());
                 let resp = resp.on_hover_text(if sp.desc.is_empty() { sp.name } else { sp.desc });
                 if resp.double_clicked() { app.core.act(Action::InsertInstr(k.to_string())); }
                 if resp.drag_started() { resp.dnd_set_drag_payload(Drag::Instr(k.to_string())); }
@@ -135,8 +135,8 @@ fn testing(app: &mut App, ui: &mut Ui) {
                 ui.horizontal(|ui| {
                     ui.add_space(8.0);
                     ui.vertical(|ui| {
-                        led(ui, "RUN / STOP", if s.state == crate::plc::Mode::Run { theme::GREEN } else { theme::ORANGE });
-                        led(ui, "ERROR", if s.error { theme::RED } else { Color32::from_rgb(0x55, 0x5e, 0x66) });
+                        led(ui, "RUN / STOP", if s.state == crate::plc::Mode::Run { theme::green() } else { theme::orange() });
+                        led(ui, "ERROR", if s.error { theme::red() } else { Color32::from_rgb(0x55, 0x5e, 0x66) });
                         led(ui, "MAINT", Color32::from_rgb(0x55, 0x5e, 0x66));
                     });
                     ui.add_space(20.0);
@@ -190,9 +190,9 @@ fn tasks(app: &mut App, ui: &mut Ui) {
             theme::hint(ui, &format!("  {} result(s)", hits.len()));
             for (ic, label, a) in hits.into_iter().take(200) {
                 let (r, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 20.0), Sense::click());
-                if resp.hovered() { ui.painter().rect_filled(r, 0, theme::HOVER); }
+                if resp.hovered() { ui.painter().rect_filled(r, 0, theme::hover()); }
                 icons::paint(ui.painter(), Rect::from_min_size(r.min + Vec2::new(8.0, 2.0), Vec2::splat(16.0)), &ic);
-                ui.painter().text(r.left_center() + Vec2::new(30.0, 0.0), Align2::LEFT_CENTER, label, FontId::proportional(12.5), theme::TEXT);
+                ui.painter().text(r.left_center() + Vec2::new(30.0, 0.0), Align2::LEFT_CENTER, label, FontId::proportional(12.5), theme::text());
                 if resp.clicked() { app.core.act(a); }
             }
         }
@@ -209,9 +209,9 @@ fn toolbox(app: &mut App, ui: &mut Ui) {
         if !pane(app, ui, cat, cat) { continue; }
         for t in types.iter().filter(|t| t.cat == cat && !(t.comfort && basic)) {
             let (r, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 22.0), Sense::click_and_drag());
-            if resp.hovered() { ui.painter().rect_filled(r, 0, theme::HOVER); }
+            if resp.hovered() { ui.painter().rect_filled(r, 0, theme::hover()); }
             icons::paint(ui.painter(), Rect::from_min_size(r.min + Vec2::new(12.0, 3.0), Vec2::splat(16.0)), hmi_icon(t.key));
-            ui.painter().text(r.left_center() + Vec2::new(36.0, 0.0), Align2::LEFT_CENTER, t.name, FontId::proportional(13.0), theme::TEXT);
+            ui.painter().text(r.left_center() + Vec2::new(36.0, 0.0), Align2::LEFT_CENTER, t.name, FontId::proportional(13.0), theme::text());
             let resp = resp.on_hover_text("Drag onto the screen or double-click");
             if resp.double_clicked() { app.core.act(Action::AddHmiItem(t.key.into(), None)); }
             if resp.drag_started() { resp.dnd_set_drag_payload(Drag::Hmi(t.key.into(), None)); }
@@ -224,7 +224,7 @@ fn toolbox(app: &mut App, ui: &mut Ui) {
             ui.add_space(6.0);
             for g in crate::hmi::GRAPHICS {
                 let (r, resp) = ui.allocate_exact_size(Vec2::splat(58.0), Sense::click_and_drag());
-                ui.painter().rect(r, 0, if resp.hovered() { theme::HOVER } else { Color32::WHITE }, Stroke::new(1.0, theme::LINE), egui::StrokeKind::Inside);
+                ui.painter().rect(r, 0, if resp.hovered() { theme::hover() } else { theme::content() }, Stroke::new(1.0, theme::line()), egui::StrokeKind::Inside);
                 ui::hmi_draw::graphic(ui.painter(), r.shrink(6.0), g, Color32::from_rgb(0x9a, 0xa4, 0xad));
                 let resp = resp.on_hover_text(*g);
                 if resp.double_clicked() { app.core.act(Action::AddHmiItem("graphic".into(), Some(g.to_string()))); }

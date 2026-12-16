@@ -1,6 +1,6 @@
 //! Table editors: PLC tags, data blocks, watch tables, HMI tags, connections, HMI alarms.
 
-use egui::{Color32, RichText, Ui, Vec2};
+use egui::{RichText, Ui, Vec2};
 
 use crate::app::{Core, Ed};
 use crate::hmi;
@@ -12,11 +12,11 @@ use crate::ui::theme;
 const TAG_TYPES: &[&str] = &["Bool", "Byte", "Word", "DWord", "SInt", "Int", "DInt", "USInt", "UInt", "UDInt", "Real", "Time", "Char"];
 
 fn toolbar(ui: &mut Ui, f: impl FnOnce(&mut Ui)) {
-    egui::Frame::new().fill(Color32::from_rgb(0xf4, 0xf6, 0xf8)).inner_margin(egui::Margin::symmetric(6, 2)).show(ui, |ui| { ui.set_width(ui.available_width()); ui.horizontal(f); });
+    egui::Frame::new().fill(theme::toolbar()).inner_margin(egui::Margin::symmetric(6, 2)).show(ui, |ui| { ui.set_width(ui.available_width()); ui.horizontal(f); });
 }
 fn head(ui: &mut Ui, cols: &[&str]) { for c in cols { ui.label(RichText::new(*c).strong()); } ui.end_row(); }
 fn del_btn(ui: &mut Ui, n: usize) -> bool {
-    ui.add(egui::Button::new(RichText::new(format!("{n}")).color(theme::MUTED)).frame(false)).on_hover_text("Click to delete this row").clicked()
+    ui.add(egui::Button::new(RichText::new(format!("{n}")).color(theme::muted())).frame(false)).on_hover_text("Click to delete this row").clicked()
 }
 fn type_combo(ui: &mut Ui, id: impl std::hash::Hash + std::fmt::Debug, v: &mut String, list: &[&str]) -> bool {
     let mut ch = false;
@@ -99,17 +99,17 @@ pub fn tags(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
                             let n = name.trim();
                             if !n.is_empty() && !n.contains('"') && (n.eq_ignore_ascii_case(&g.name) || !names_all.contains(&n.to_lowercase())) { g.name = n.to_string(); changed = true; }
                         }
-                        if all { ui.label(RichText::new(&tname).color(theme::MUTED)); }
+                        if all { ui.label(RichText::new(&tname).color(theme::muted())); }
                         let mut ty = g.ty.clone();
                         if type_combo(ui, ("tt", &g.id), &mut ty, TAG_TYPES) { g.addr = types::addr_retype(&g.addr, &ty); g.ty = ty; changed = true; }
                         let bad = Addr::parse(&g.addr).map(|a| types::size_for(&g.ty) != Some(a.size)).unwrap_or(true);
-                        let r = ui.add_sized([80.0, 20.0], egui::TextEdit::singleline(&mut g.addr).text_color(if bad { theme::RED } else { theme::TEXT }));
+                        let r = ui.add_sized([80.0, 20.0], egui::TextEdit::singleline(&mut g.addr).text_color(if bad { theme::red() } else { theme::text() }));
                         if r.lost_focus() { g.addr = types::addr_norm(&g.addr); changed = true; }
                         changed |= ui.checkbox(&mut g.retain, "").changed();
                         changed |= ui.checkbox(&mut g.hmi_access, "").changed();
                         changed |= ui.checkbox(&mut g.hmi_write, "").changed();
                         changed |= ui.checkbox(&mut g.hmi_visible, "").changed();
-                        if mon { ui.label(RichText::new(sim_vals.get(k).cloned().flatten().unwrap_or_default()).color(Color32::from_rgb(0x10, 0x70, 0x10)).monospace()); }
+                        if mon { ui.label(RichText::new(sim_vals.get(k).cloned().flatten().unwrap_or_default()).color(theme::mon_text()).monospace()); }
                         changed |= ui.add_sized([260.0, 20.0], egui::TextEdit::singleline(&mut g.comment)).changed();
                         ui.end_row();
                         k += 1;
@@ -170,8 +170,8 @@ pub fn db(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
                     for (i, v) in plcs.instance_vars(&b).iter().enumerate() {
                         ui.label(&v.name); ui.label(&v.ty);
                         let sec = fb.map(|f| ["Input", "Output", "InOut", "Static"].iter().find(|s| f.iface.sec(s).iter().any(|x| x.name == v.name)).map(|s| s.to_string()).unwrap_or_default()).unwrap_or_else(|| "Static".into());
-                        ui.label(RichText::new(sec).color(theme::MUTED));
-                        if mon { ui.label(RichText::new(vals.get(i).cloned().unwrap_or_default()).color(Color32::from_rgb(0x10, 0x70, 0x10)).monospace()); }
+                        ui.label(RichText::new(sec).color(theme::muted()));
+                        if mon { ui.label(RichText::new(vals.get(i).cloned().unwrap_or_default()).color(theme::mon_text()).monospace()); }
                         ui.end_row();
                     }
                 });
@@ -189,8 +189,8 @@ pub fn db(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
                     changed |= ui.add_sized([160.0, 20.0], egui::TextEdit::singleline(&mut v.name)).changed();
                     changed |= type_combo(ui, ("dbt", &v.id), &mut v.ty, &allr);
                     let bad = !v.start.is_empty() && types::is_elementary(&v.ty) && types::parse_value(&v.ty, &v.start).is_err();
-                    changed |= ui.add_enabled_ui(types::is_elementary(&v.ty), |ui| ui.add_sized([90.0, 20.0], egui::TextEdit::singleline(&mut v.start).text_color(if bad { theme::RED } else { theme::TEXT }))).inner.changed();
-                    if mon { ui.label(RichText::new(vals.get(i).cloned().unwrap_or_default()).color(Color32::from_rgb(0x10, 0x70, 0x10)).monospace()); }
+                    changed |= ui.add_enabled_ui(types::is_elementary(&v.ty), |ui| ui.add_sized([90.0, 20.0], egui::TextEdit::singleline(&mut v.start).text_color(if bad { theme::red() } else { theme::text() }))).inner.changed();
+                    if mon { ui.label(RichText::new(vals.get(i).cloned().unwrap_or_default()).color(theme::mon_text()).monospace()); }
                     changed |= ui.checkbox(&mut v.retain, "").changed();
                     changed |= ui.add_sized([260.0, 20.0], egui::TextEdit::singleline(&mut v.comment)).changed();
                     ui.end_row();
@@ -255,12 +255,12 @@ pub fn watch(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
                     let r = ui.add_sized([180.0, 20.0], egui::TextEdit::singleline(&mut row.op));
                     if r.lost_focus() { changed = true; }
                     let res = resolved.get(i);
-                    ui.label(RichText::new(res.and_then(|r| r.addr.clone()).unwrap_or_default()).color(theme::MUTED));
+                    ui.label(RichText::new(res.and_then(|r| r.addr.clone()).unwrap_or_default()).color(theme::muted()));
                     let fmts = ["", "DEC", "HEX", "BIN", "Bool"];
                     egui::ComboBox::from_id_salt(("wf", &row.id)).width(70.0).selected_text(if row.fmt.is_empty() { "Auto".to_string() } else { row.fmt.clone() }).show_ui(ui, |ui| { for f in fmts { if ui.selectable_label(row.fmt == f, if f.is_empty() { "Auto" } else { f }).clicked() { row.fmt = f.into(); changed = true; } } });
                     let mv = vals.get(i).cloned().unwrap_or_default();
                     let err = res.and_then(|r| r.err.clone());
-                    if let Some(e) = err.filter(|_| !row.op.trim().is_empty()) { ui.label(RichText::new("invalid").color(theme::RED)).on_hover_text(e); } else { ui.label(RichText::new(mv).color(Color32::from_rgb(0x10, 0x70, 0x10)).monospace()); }
+                    if let Some(e) = err.filter(|_| !row.op.trim().is_empty()) { ui.label(RichText::new("invalid").color(theme::red())).on_hover_text(e); } else { ui.label(RichText::new(mv).color(theme::mon_text()).monospace()); }
                     changed |= ui.add_sized([90.0, 20.0], egui::TextEdit::singleline(&mut row.modv)).changed();
                     changed |= ui.checkbox(&mut row.chk, "").changed();
                     changed |= ui.add_sized([200.0, 20.0], egui::TextEdit::singleline(&mut row.comment)).changed();
@@ -332,12 +332,12 @@ pub fn hmi_tags(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
                         ui.label(pl.map(|x| x.name.clone()).unwrap_or_default());
                         let res = pl.map(|x| plc::resolve(x.plc().unwrap(), None, &g.plc_tag, false));
                         let bad = res.as_ref().map(|r| r.err.is_some()).unwrap_or(false);
-                        let r = ui.add_enabled_ui(!g.conn.is_empty(), |ui| ui.add_sized([170.0, 20.0], egui::TextEdit::singleline(&mut g.plc_tag).text_color(if bad { theme::RED } else { theme::TEXT }))).inner;
+                        let r = ui.add_enabled_ui(!g.conn.is_empty(), |ui| ui.add_sized([170.0, 20.0], egui::TextEdit::singleline(&mut g.plc_tag).text_color(if bad { theme::red() } else { theme::text() }))).inner;
                         if r.lost_focus() {
                             if let Some(x) = pl { let rr = plc::resolve(x.plc().unwrap(), None, &g.plc_tag, false); if rr.err.is_none() { g.ty = rr.ty; } }
                             changed = true;
                         }
-                        ui.label(RichText::new(res.and_then(|r| if r.err.is_none() { Some(r.addr.unwrap_or_else(|| "<symbolic access>".into())) } else { None }).unwrap_or_default()).color(theme::MUTED));
+                        ui.label(RichText::new(res.and_then(|r| if r.err.is_none() { Some(r.addr.unwrap_or_else(|| "<symbolic access>".into())) } else { None }).unwrap_or_default()).color(theme::muted()));
                         let mut acq = if g.acq.is_empty() { "100 ms".to_string() } else { g.acq.clone() };
                         egui::ComboBox::from_id_salt(("acq", &g.id)).width(70.0).selected_text(acq.clone()).show_ui(ui, |ui| { for a in ["100 ms", "500 ms", "1 s", "2 s"] { if ui.selectable_label(acq == a, a).clicked() { acq = a.into(); } } });
                         if acq != g.acq { g.acq = acq; changed = true; }
@@ -447,7 +447,7 @@ pub fn alarms(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
                         if r.lost_focus() { bind = Some((i, t)); }
                         let mut bit = a.bit as i64;
                         if ui.add(egui::DragValue::new(&mut bit).range(0..=31)).changed() { a.bit = bit as f64; changed = true; }
-                        ui.label(RichText::new(addrs.get(i).cloned().unwrap_or_default()).color(theme::MUTED));
+                        ui.label(RichText::new(addrs.get(i).cloned().unwrap_or_default()).color(theme::muted()));
                         ui.end_row();
                     }
                     if let Some(i) = del { h.alarms.remove(i); changed = true; }

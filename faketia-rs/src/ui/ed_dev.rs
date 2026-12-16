@@ -75,10 +75,10 @@ pub fn devcfg(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
         ui.horizontal_top(|ui| {
             ui.add_space(10.0);
             ui.vertical(|ui| {
-                ui.label(RichText::new("Rack_0").color(theme::MUTED));
+                ui.label(RichText::new("Rack_0").color(theme::muted()));
                 let (r, resp) = ui.allocate_exact_size(Vec2::new(300.0, 260.0), Sense::click());
-                ui.painter().rect(r, 0, Color32::from_rgb(0xe4, 0xe9, 0xee), Stroke::new(1.0, theme::LINE), StrokeKind::Inside);
-                ui.painter().text(r.min + Vec2::new(8.0, 10.0), Align2::LEFT_CENTER, "Slot 1", FontId::proportional(11.0), theme::MUTED);
+                ui.painter().rect(r, 0, theme::head2(), Stroke::new(1.0, theme::line()), StrokeKind::Inside);
+                ui.painter().text(r.min + Vec2::new(8.0, 10.0), Align2::LEFT_CENTER, "Slot 1", FontId::proportional(11.0), theme::muted());
                 if let Some(plc) = d.plc() {
                     let leds = core.sims.get(&d.id).map(|s| Leds { i: &s.mem.i, q: &s.mem.q, run: s.state == Mode::Run, err: s.error, di_start: plc.io.di_start, dq_start: plc.io.dq_start });
                     paint_plc(ui.painter(), Rect::from_center_size(r.center() + Vec2::new(0.0, 8.0), Vec2::new(220.0, 210.0)), &d.model, leds);
@@ -89,7 +89,7 @@ pub fn devcfg(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
             });
             ui.add_space(16.0);
             ui.vertical(|ui| {
-                ui.label(RichText::new("Device overview").strong().color(theme::TEAL));
+                ui.label(RichText::new("Device overview").strong().color(theme::teal()));
                 egui::Grid::new("devov").striped(true).num_columns(7).spacing([16.0, 4.0]).show(ui, |ui| {
                     for h in ["Module", "Slot", "I address", "Q address", "Type", "Article no.", "Firmware"] { ui.label(RichText::new(h).strong()); }
                     ui.end_row();
@@ -124,8 +124,8 @@ pub fn netview(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
     for (i, d) in p.devices.iter_mut().enumerate() { if d.pos.is_none() { d.pos = Some(Pos { x: 40.0 + i as f64 * 220.0, y: 50.0 }); } }
     let (area, _) = ui.allocate_exact_size(ui.available_size(), Sense::hover());
     let painter = ui.painter_at(area);
-    painter.rect_filled(area, 0, Color32::WHITE);
-    for x in (0..(area.width() as i32)).step_by(20) { for y in (0..(area.height() as i32)).step_by(20) { painter.circle_filled(area.min + Vec2::new(x as f32, y as f32), 0.7, Color32::from_rgb(0xd8, 0xde, 0xe4)); } }
+    painter.rect_filled(area, 0, theme::content());
+    for x in (0..(area.width() as i32)).step_by(20) { for y in (0..(area.height() as i32)).step_by(20) { painter.circle_filled(area.min + Vec2::new(x as f32, y as f32), 0.7, theme::line()); } }
     let pos = |d: &crate::model::Device| { let p = d.pos.clone().unwrap_or_default(); area.min + Vec2::new(p.x as f32, p.y as f32) };
     let devs = p.devices.clone();
     // PN/IE subnet
@@ -134,16 +134,16 @@ pub fn netview(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
         let ys = nd.iter().map(|d| pos(d).y).fold(0.0, f32::max) + 100.0;
         let xs: Vec<f32> = nd.iter().map(|d| pos(d).x + 26.0).collect();
         let (x1, x2) = (xs.iter().cloned().fold(f32::MAX, f32::min), xs.iter().cloned().fold(0.0, f32::max));
-        painter.line_segment([Pos2::new(x1, ys), Pos2::new(x2, ys)], Stroke::new(4.0, theme::GREEN));
-        for d in &nd { let pp = pos(d); painter.line_segment([Pos2::new(pp.x + 26.0, pp.y + 72.0), Pos2::new(pp.x + 26.0, ys)], Stroke::new(3.0, theme::GREEN)); }
-        painter.text(Pos2::new(x2 + 6.0, ys), Align2::LEFT_CENTER, "PN/IE_1", FontId::proportional(11.0), theme::GREEN);
+        painter.line_segment([Pos2::new(x1, ys), Pos2::new(x2, ys)], Stroke::new(4.0, theme::green()));
+        for d in &nd { let pp = pos(d); painter.line_segment([Pos2::new(pp.x + 26.0, pp.y + 72.0), Pos2::new(pp.x + 26.0, ys)], Stroke::new(3.0, theme::green())); }
+        painter.text(Pos2::new(x2 + 6.0, ys), Align2::LEFT_CENTER, "PN/IE_1", FontId::proportional(11.0), theme::green());
     }
     for hm in devs.iter().filter(|d| d.dtype() == DevType::Hmi) {
         for c in &hm.hmi().unwrap().connections {
             if let Some(pl) = devs.iter().find(|d| d.id == c.plc_id) {
                 let (a, b) = (pos(hm) + Vec2::new(75.0, 30.0), pos(pl) + Vec2::new(75.0, 30.0));
-                painter.add(egui::Shape::dashed_line(&[a, b], Stroke::new(2.0, theme::BLUE), 6.0, 4.0));
-                painter.text(Pos2::new((a.x + b.x) / 2.0, a.y.min(b.y) - 40.0), Align2::CENTER_CENTER, &c.name, FontId::proportional(11.0), theme::BLUE);
+                painter.add(egui::Shape::dashed_line(&[a, b], Stroke::new(2.0, theme::blue()), 6.0, 4.0));
+                painter.text(Pos2::new((a.x + b.x) / 2.0, a.y.min(b.y) - 40.0), Align2::CENTER_CENTER, &c.name, FontId::proportional(11.0), theme::blue());
             }
         }
     }
@@ -153,13 +153,13 @@ pub fn netview(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
         let r = Rect::from_min_size(pos(d), Vec2::new(150.0, 60.0));
         let resp = ui.interact(r, ui.scope_id().with(("nd", &d.id)), Sense::click_and_drag());
         let sel = core.sel == Sel::Device(d.id.clone());
-        painter.rect(r, 3, Color32::from_rgb(0xf3, 0xf6, 0xf8), Stroke::new(if sel { 2.0 } else { 1.0 }, if sel { theme::TEAL2 } else { Color32::from_rgb(0x8e, 0x9b, 0xa7) }), StrokeKind::Inside);
-        painter.text(r.min + Vec2::new(8.0, 12.0), Align2::LEFT_CENTER, &d.name, FontId::proportional(13.0), theme::TEXT);
-        painter.text(r.min + Vec2::new(8.0, 28.0), Align2::LEFT_CENTER, &d.model, FontId::proportional(10.5), theme::MUTED);
-        painter.text(r.min + Vec2::new(8.0, 42.0), Align2::LEFT_CENTER, if d.dtype() == DevType::Plc { "PLC" } else { "HMI" }, FontId::proportional(10.5), theme::MUTED);
+        painter.rect(r, 3, theme::panel(), Stroke::new(if sel { 2.0 } else { 1.0 }, if sel { theme::teal2() } else { Color32::from_rgb(0x8e, 0x9b, 0xa7) }), StrokeKind::Inside);
+        painter.text(r.min + Vec2::new(8.0, 12.0), Align2::LEFT_CENTER, &d.name, FontId::proportional(13.0), theme::text());
+        painter.text(r.min + Vec2::new(8.0, 28.0), Align2::LEFT_CENTER, &d.model, FontId::proportional(10.5), theme::muted());
+        painter.text(r.min + Vec2::new(8.0, 42.0), Align2::LEFT_CENTER, if d.dtype() == DevType::Plc { "PLC" } else { "HMI" }, FontId::proportional(10.5), theme::muted());
         icons::paint(&painter, Rect::from_min_size(r.right_top() + Vec2::new(-24.0, 6.0), Vec2::splat(16.0)), if d.dtype() == DevType::Plc { "plc" } else { "hmi" });
         let port = Rect::from_min_size(Pos2::new(r.left() + 20.0, r.bottom() - 2.0), Vec2::new(12.0, 12.0));
-        painter.rect_filled(port, 1, theme::GREEN);
+        painter.rect_filled(port, 1, theme::green());
         let presp = ui.interact(port.expand(3.0), ui.scope_id().with(("port", &d.id)), Sense::click());
         if presp.clicked() { if let Some(dd) = core.proj.as_mut().and_then(|p| p.dev_mut(&d.id)) { dd.networked = !dd.networked; core.mark("Network"); } }
         let presp = presp.on_hover_text("Click the green port to connect/disconnect the device to PN/IE_1");
@@ -171,7 +171,7 @@ pub fn netview(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
     }
     if let Some((id, dv)) = moved { if let Some(dd) = core.proj.as_mut().and_then(|p| p.dev_mut(&id)) { let pp = dd.pos.get_or_insert(Pos::default()); pp.x = (pp.x + dv.x as f64).max(0.0); pp.y = (pp.y + dv.y as f64).max(0.0); } }
     if let Some(id) = open { core.act(Action::OpenEditor { kind: EdKind::DevCfg, dev: id.clone(), obj: id, net: None, line: None }); }
-    painter.text(area.left_bottom() + Vec2::new(10.0, -12.0), Align2::LEFT_CENTER, "Drag devices to arrange them. Click a green port to connect it to the subnet. HMI connections are shown dashed. Double-click a device to open its device view.", FontId::proportional(12.0), theme::MUTED);
+    painter.text(area.left_bottom() + Vec2::new(10.0, -12.0), Align2::LEFT_CENTER, "Drag devices to arrange them. Click a green port to connect it to the subnet. HMI connections are shown dashed. Double-click a device to open its device view.", FontId::proportional(12.0), theme::muted());
     let _ = ed;
 }
 
@@ -179,7 +179,7 @@ pub fn diag(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
     let Some(d) = core.proj.as_ref().and_then(|p| p.dev(&ed.dev)).cloned() else { return };
     egui::ScrollArea::vertical().id_salt(("diag", ed.id)).auto_shrink([false, false]).show(ui, |ui| {
         egui::Frame::new().inner_margin(12).show(ui, |ui| {
-            ui.label(RichText::new("Online access").size(18.0).color(theme::TEAL));
+            ui.label(RichText::new("Online access").size(18.0).color(theme::teal()));
             let online = core.is_online(&d.id);
             ui.horizontal(|ui| {
                 ui.label(format!("Status: {}", if online { "Online" } else { "Offline" }));
@@ -188,22 +188,22 @@ pub fn diag(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
             });
             ui.add_space(10.0);
             let Some(s) = core.sims.get_mut(&d.id) else { theme::hint(ui, "The device is not simulated. Start the simulation (PLCSIM) and go online to see diagnostics."); return };
-            ui.label(RichText::new("Diagnostics > General").strong().color(theme::TEAL));
+            ui.label(RichText::new("Diagnostics > General").strong().color(theme::teal()));
             theme::form_row(ui, "Module", |ui| ui.label(&d.model));
             theme::form_row(ui, "Article number", |ui| ui.label(&d.order));
             theme::form_row(ui, "Firmware", |ui| ui.label(&d.fw));
-            theme::form_row(ui, "Operating mode", |ui| ui.label(RichText::new(if s.state == Mode::Run { "RUN" } else { "STOP" }).strong().color(if s.state == Mode::Run { theme::GREEN } else { theme::ORANGE })));
+            theme::form_row(ui, "Operating mode", |ui| ui.label(RichText::new(if s.state == Mode::Run { "RUN" } else { "STOP" }).strong().color(if s.state == Mode::Run { theme::green() } else { theme::orange() })));
             ui.add_space(8.0);
-            ui.label(RichText::new("CPU operator panel").strong().color(theme::TEAL));
+            ui.label(RichText::new("CPU operator panel").strong().color(theme::teal()));
             ui.horizontal(|ui| {
                 if ui.button("RUN").clicked() { s.set_mode(true, false); }
                 if ui.button("STOP").clicked() { s.set_mode(false, false); }
             });
             ui.add_space(8.0);
-            ui.label(RichText::new("Cycle time").strong().color(theme::TEAL));
+            ui.label(RichText::new("Cycle time").strong().color(theme::teal()));
             theme::form_row(ui, "Shortest / current / longest", |ui| ui.label(format!("{:.3} ms / {:.3} ms / {:.3} ms", s.cyc_min, s.cyc_last, s.cyc_max)));
             ui.add_space(8.0);
-            ui.label(RichText::new("Diagnostics buffer").strong().color(theme::TEAL));
+            ui.label(RichText::new("Diagnostics buffer").strong().color(theme::teal()));
             egui::Grid::new("dbuf").striped(true).num_columns(4).spacing([12.0, 3.0]).show(ui, |ui| {
                 for h in ["No.", "Date and time", "", "Event"] { ui.label(RichText::new(h).strong()); }
                 ui.end_row();
@@ -224,7 +224,7 @@ pub fn rtset(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
     let Some(h) = core.proj.as_mut().and_then(|p| p.dev_mut(&ed.dev)).and_then(|d| d.hmi_mut()) else { return };
     let mut changed = false;
     egui::Frame::new().inner_margin(14).show(ui, |ui| {
-        ui.label(RichText::new("General").size(18.0).color(theme::TEAL));
+        ui.label(RichText::new("General").size(18.0).color(theme::teal()));
         ui.add_space(6.0);
         let screens: Vec<(String, String)> = h.screens.iter().map(|s| (s.id.clone(), s.name.clone())).collect();
         let cur = h.start_screen.clone().unwrap_or_default();

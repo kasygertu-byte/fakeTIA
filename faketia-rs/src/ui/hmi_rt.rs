@@ -5,6 +5,7 @@ use egui::{Align2, Color32, Context, FontId, Pos2, Rect, Sense, Vec2};
 use crate::app::{App, Core};
 use crate::hmi::{self, Runtime};
 use crate::model::Item;
+use crate::ui::theme;
 use crate::types::Value;
 use crate::ui::hmi_draw::{self, Look};
 
@@ -138,7 +139,7 @@ fn runtime_ui(core: &mut Core, ui: &mut egui::Ui, id: &str) {
         let st = match sims.get(&c.plc_id) { Some(s) => if s.state == crate::plc::Mode::Run { "connected (CPU RUN)" } else { "connected (CPU STOP)" }, None => "NO CONNECTION - start the PLC simulation" };
         format!("{} \u{2192} {}: {st}", c.name, pl.map(|x| x.name.clone()).unwrap_or("?".into()))
     }).collect();
-    egui::Frame::new().fill(Color32::from_rgb(0xe7, 0xec, 0xf0)).inner_margin(egui::Margin::symmetric(8, 3)).show(ui, |ui| {
+    egui::Frame::new().fill(theme::toolbar()).inner_margin(egui::Margin::symmetric(8, 3)).show(ui, |ui| {
         ui.set_width(size.x - 16.0);
         ui.label(egui::RichText::new(if status.is_empty() { "No PLC connection configured (internal tags only).".to_string() } else { status.join("   |   ") }).size(11.5));
     });

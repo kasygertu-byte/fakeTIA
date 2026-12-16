@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use egui::{Align2, Color32, FontId, Rect, RichText, Sense, Stroke, Ui, Vec2};
+use egui::{Align2, FontId, Rect, RichText, Sense, Stroke, Ui, Vec2};
 
 use crate::app::{Action, App, EdKind, Sel};
 use crate::model::{uid, unique_name, DevType, HmiTagTable, Project, TagTable, WatchTable};
@@ -158,8 +158,8 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     let online = !app.core.online.is_empty();
     theme::title_bar(ui, "Project tree", online);
     let (r, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 20.0), Sense::hover());
-    ui.painter().text(r.left_center() + Vec2::new(8.0, 0.0), Align2::LEFT_CENTER, "Devices", FontId::proportional(13.0), theme::MUTED);
-    ui.painter().hline(r.x_range(), r.bottom(), Stroke::new(1.0, Color32::from_rgb(0xe3, 0xe8, 0xec)));
+    ui.painter().text(r.left_center() + Vec2::new(8.0, 0.0), Align2::LEFT_CENTER, "Devices", FontId::proportional(13.0), theme::muted());
+    ui.painter().hline(r.x_range(), r.bottom(), Stroke::new(1.0, theme::head2()));
     if app.tree.expanded.is_empty() { app.tree.expanded.insert("proj".into()); }
     let nodes = build(app);
     let details_h = 170.0;
@@ -193,9 +193,9 @@ fn row(app: &mut App, ui: &mut Ui, n: &Node, depth: usize) {
     let x0 = r.left() + 6.0 + depth as f32 * 16.0;
     let sel = app.tree.sel.as_deref() == Some(n.key.as_str());
     let p = ui.painter();
-    if sel { p.rect_filled(r, 0, theme::SEL); } else if resp.hovered() { p.rect_filled(r, 0, theme::HOVER); }
+    if sel { p.rect_filled(r, 0, theme::sel()); } else if resp.hovered() { p.rect_filled(r, 0, theme::hover()); }
     let tw = Rect::from_center_size(egui::pos2(x0 + 5.0, r.center().y), Vec2::splat(12.0));
-    if has_kids { p.text(tw.center(), Align2::CENTER_CENTER, if open { "\u{25E2}" } else { "\u{25B7}" }, FontId::proportional(9.0), theme::MUTED); }
+    if has_kids { p.text(tw.center(), Align2::CENTER_CENTER, if open { "\u{25E2}" } else { "\u{25B7}" }, FontId::proportional(9.0), theme::muted()); }
     ui::icons::paint(p, Rect::from_min_size(egui::pos2(x0 + 13.0, r.top() + 2.0), Vec2::splat(16.0)), n.icon);
     let renaming = app.tree.rename.as_ref().filter(|(k, _)| *k == n.key).map(|(_, t)| t.clone());
     if let Some(mut text) = renaming {
@@ -208,7 +208,7 @@ fn row(app: &mut App, ui: &mut Ui, n: &Node, depth: usize) {
         else if enter || resp.lost_focus() { app.tree.rename = None; apply_rename(app, &n.key, text.trim()); }
         else { app.tree.rename = Some((n.key.clone(), text)); }
     } else {
-        p.text(egui::pos2(x0 + 34.0, r.center().y), Align2::LEFT_CENTER, &n.label, FontId::proportional(13.0), theme::TEXT);
+        p.text(egui::pos2(x0 + 34.0, r.center().y), Align2::LEFT_CENTER, &n.label, FontId::proportional(13.0), theme::text());
     }
     if let Some(st) = n.status { ui::icons::paint(ui.painter(), Rect::from_min_size(egui::pos2(r.right() - 22.0, r.top() + 3.0), Vec2::splat(14.0)), st); }
     // interactions

@@ -59,11 +59,11 @@ pub fn windows(app: &mut App, ctx: &Context) {
                     p.text(egui::pos2(tx, r.top() + 30.0), Align2::LEFT_CENTER, &sim.model, FontId::proportional(11.5), lc);
                     p.text(egui::pos2(tx, r.top() + 44.0), Align2::LEFT_CENTER, format!("IP {}", sim.ip), FontId::proportional(11.5), lc);
                     let run = sim.state == Mode::Run;
-                    p.text(egui::pos2(tx, r.top() + 64.0), Align2::LEFT_CENTER, if run { "RUN" } else { "STOP" }, FontId::proportional(20.0), if run { Color32::from_rgb(0x55, 0xe0, 0x55) } else { theme::ORANGE });
+                    p.text(egui::pos2(tx, r.top() + 64.0), Align2::LEFT_CENTER, if run { "RUN" } else { "STOP" }, FontId::proportional(20.0), if run { Color32::from_rgb(0x55, 0xe0, 0x55) } else { theme::orange() });
                     let cyc = if run { format!("Cycle: {:.2} ms (max {:.2} ms)\nScans: {}", sim.cyc_last, sim.cyc_max, sim.scan) } else if sim.prog.is_some() { "Program loaded".into() } else { "No program loaded".into() };
                     p.text(egui::pos2(tx, r.top() + 88.0), Align2::LEFT_CENTER, cyc, FontId::proportional(10.5), lc);
                     let lx = r.right() - 160.0;
-                    for (i, (label, c)) in [("RUN/STOP", if run { Color32::from_rgb(0x33, 0xdd, 0x33) } else { theme::ORANGE }), ("ERROR", if sim.error { Color32::from_rgb(0xff, 0x44, 0x44) } else { Color32::from_rgb(0x44, 0x4c, 0x52) }), ("MAINT", Color32::from_rgb(0x44, 0x4c, 0x52))].iter().enumerate() {
+                    for (i, (label, c)) in [("RUN/STOP", if run { Color32::from_rgb(0x33, 0xdd, 0x33) } else { theme::orange() }), ("ERROR", if sim.error { Color32::from_rgb(0xff, 0x44, 0x44) } else { Color32::from_rgb(0x44, 0x4c, 0x52) }), ("MAINT", Color32::from_rgb(0x44, 0x4c, 0x52))].iter().enumerate() {
                         let y = r.top() + 30.0 + i as f32 * 15.0;
                         p.rect(Rect::from_min_size(egui::pos2(lx, y - 4.0), Vec2::new(14.0, 8.0)), 1, *c, Stroke::new(1.0, Color32::BLACK), egui::StrokeKind::Inside);
                         p.text(egui::pos2(lx + 20.0, y), Align2::LEFT_CENTER, *label, FontId::proportional(10.5), Color32::WHITE);
@@ -80,16 +80,16 @@ pub fn windows(app: &mut App, ctx: &Context) {
                 let sim = app.core.sims.get_mut(&id).unwrap();
                 egui::ScrollArea::vertical().id_salt(("simio", &id)).auto_shrink([false, false]).show(ui, |ui| {
                     egui::Frame::new().inner_margin(egui::Margin::symmetric(10, 6)).show(ui, |ui| {
-                        let head = |ui: &mut egui::Ui, t: &str| { ui.add_space(6.0); ui.label(RichText::new(t).strong().color(theme::TEAL)); };
+                        let head = |ui: &mut egui::Ui, t: &str| { ui.add_space(6.0); ui.label(RichText::new(t).strong().color(theme::teal())); };
                         head(ui, "Digital inputs (click to switch)");
                         for c in channels(plc, 'I', false) {
                             ui.horizontal(|ui| {
-                                ui.label(RichText::new(c.a.to_string()).monospace().color(theme::MUTED));
+                                ui.label(RichText::new(c.a.to_string()).monospace().color(theme::muted()));
                                 ui.add_sized([150.0, 20.0], egui::Label::new(if c.name.is_empty() { String::new() } else { format!("\"{}\"", c.name) }).truncate());
                                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                     let on = sim.get_input(&c.a, "Bool").truthy();
                                     let (r, sw) = ui.allocate_exact_size(Vec2::new(38.0, 18.0), Sense::click());
-                                    ui.painter().rect_filled(r, 9, if on { theme::GREEN } else { Color32::from_rgb(0xb5, 0xbe, 0xc6) });
+                                    ui.painter().rect_filled(r, 9, if on { theme::green() } else { Color32::from_rgb(0xb5, 0xbe, 0xc6) });
                                     ui.painter().circle_filled(egui::pos2(if on { r.right() - 9.0 } else { r.left() + 9.0 }, r.center().y), 7.0, Color32::WHITE);
                                     if sw.clicked() { sim.set_input(&c.a, "Bool", &Value::Bool(!on)); }
                                     let pb = ui.add(egui::Button::new("push").sense(Sense::click_and_drag()));
@@ -103,7 +103,7 @@ pub fn windows(app: &mut App, ctx: &Context) {
                             head(ui, "Analog inputs (0..27648)");
                             for c in ai {
                                 ui.horizontal(|ui| {
-                                    ui.label(RichText::new(c.a.to_string()).monospace().color(theme::MUTED));
+                                    ui.label(RichText::new(c.a.to_string()).monospace().color(theme::muted()));
                                     ui.add_sized([110.0, 20.0], egui::Label::new(if c.name.is_empty() { String::new() } else { format!("\"{}\"", c.name) }).truncate());
                                     let mut v = sim.get_input(&c.a, &c.ty).as_i64();
                                     let s = ui.add(egui::Slider::new(&mut v, 0..=27648).show_value(false));
@@ -115,7 +115,7 @@ pub fn windows(app: &mut App, ctx: &Context) {
                         head(ui, "Digital outputs");
                         for c in channels(plc, 'Q', false) {
                             ui.horizontal(|ui| {
-                                ui.label(RichText::new(c.a.to_string()).monospace().color(theme::MUTED));
+                                ui.label(RichText::new(c.a.to_string()).monospace().color(theme::muted()));
                                 ui.add_sized([150.0, 20.0], egui::Label::new(if c.name.is_empty() { String::new() } else { format!("\"{}\"", c.name) }).truncate());
                                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                     let on = rd_bytes(&sim.mem.q, &c.a, "Bool").truthy();
@@ -129,7 +129,7 @@ pub fn windows(app: &mut App, ctx: &Context) {
                             head(ui, "Analog outputs");
                             for c in aq {
                                 ui.horizontal(|ui| {
-                                    ui.label(RichText::new(c.a.to_string()).monospace().color(theme::MUTED));
+                                    ui.label(RichText::new(c.a.to_string()).monospace().color(theme::muted()));
                                     ui.add_sized([150.0, 20.0], egui::Label::new(if c.name.is_empty() { String::new() } else { format!("\"{}\"", c.name) }).truncate());
                                     ui.label(rd_bytes(&sim.mem.q, &c.a, &c.ty).to_string());
                                 });

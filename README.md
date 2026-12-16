@@ -40,7 +40,7 @@ faketia ~/Documents/Automation/Example_Motor.ftia   # open a project file
 
 Or without installing: `cargo run --release -- --example`. Build dependencies on Debian/Ubuntu if the build complains: `sudo apt install build-essential libxkbcommon-x11-0 libgl1`.
 
-Save with **Ctrl+S** (writes `<path>/<name>.ftia`, by default `~/Documents/Automation/`). Recently used projects appear on the start page. The workflow below is the same in both editions.
+Save with **Ctrl+S** (writes `<path>/<name>.ftia`, by default `~/Documents/Automation/`). Recently used projects appear on the start page. **View → Dark mode** (also under Options) switches the native edition to a dark theme; the choice is remembered. The workflow below is the same in both editions.
 
 ## Web edition on Linux
 

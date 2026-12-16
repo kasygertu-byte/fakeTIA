@@ -70,7 +70,7 @@ pub fn show(ed: &mut Ed, core: &mut Core, ui: &mut Ui, _tc: &mut TcState) {
     let Some(dev) = core.proj.as_ref().and_then(|p| p.dev(&ed.dev)).cloned() else { return };
     let h = dev.hmi().unwrap().clone();
     // toolbar
-    egui::Frame::new().fill(Color32::from_rgb(0xf4, 0xf6, 0xf8)).inner_margin(egui::Margin::symmetric(6, 2)).show(ui, |ui| {
+    egui::Frame::new().fill(theme::toolbar()).inner_margin(egui::Margin::symmetric(6, 2)).show(ui, |ui| {
         ui.set_width(ui.available_width());
         ui.horizontal(|ui| {
             if theme::icon_btn(ui, "grid", "Show/snap to grid", ed.grid).clicked() { ed.grid = !ed.grid; }
@@ -94,7 +94,7 @@ pub fn show(ed: &mut Ed, core: &mut Core, ui: &mut Ui, _tc: &mut TcState) {
     egui::ScrollArea::both().id_salt(("scr", ed.id)).auto_shrink([false, false]).show(ui, |ui| {
         let size = Vec2::new(h.w as f32 * z + 120.0, h.h as f32 * z + 150.0);
         let (area, _) = ui.allocate_exact_size(size.max(ui.available_size()), Sense::hover());
-        ui.painter().rect_filled(area, 0, Color32::from_rgb(0xc9, 0xd2, 0xdb));
+        ui.painter().rect_filled(area, 0, theme::canvas());
         let (_, disp) = hmi_draw::bezel(ui.painter(), area.min + Vec2::new(30.0, 30.0), h.w as f32, h.h as f32, z, h.keys as u32, &dev.model);
         let p = ui.painter().with_clip_rect(disp);
         p.rect_filled(disp, 0, theme::hex(&scr.bg));
@@ -229,7 +229,7 @@ pub fn hmi_tag_field(ui: &mut Ui, core: &mut Core, dev: &str, target: &mut Strin
             egui::Area::new(eid.with("ac")).order(egui::Order::Foreground).fixed_pos(r.rect.left_bottom() + Vec2::new(0.0, 1.0)).show(ui.ctx(), |ui| {
                 egui::Frame::popup(ui.style()).show(ui, |ui| {
                     egui::ScrollArea::vertical().max_height(220.0).show(ui, |ui| {
-                        for it in items { ui.horizontal(|ui| { if ui.selectable_label(false, &it.v).clicked() { commit = Some(it.v.clone()); } ui.label(RichText::new(&it.t).size(11.0).color(theme::MUTED)); }); }
+                        for it in items { ui.horizontal(|ui| { if ui.selectable_label(false, &it.v).clicked() { commit = Some(it.v.clone()); } ui.label(RichText::new(&it.t).size(11.0).color(theme::muted())); }); }
                     });
                 });
             });
@@ -260,7 +260,7 @@ pub fn screen_props(core: &mut Core, ui: &mut Ui, dev: &str, sid: &str) {
     let orig = serde_json::to_string(&s).unwrap_or_default();
     let mut make_start = false;
     ui.add_space(4.0);
-    ui.label(RichText::new("General").strong().color(theme::TEAL));
+    ui.label(RichText::new("General").strong().color(theme::teal()));
     theme::form_row(ui, "Name", |ui| ui.text_edit_singleline(&mut s.name));
     theme::form_row(ui, "Number", |ui| { let mut n = s.number as i64; if ui.add(egui::DragValue::new(&mut n).range(1..=999)).changed() { s.number = n as f64; } });
     theme::form_row(ui, "Background color", |ui| theme::color_edit(ui, &mut s.bg));
@@ -290,7 +290,7 @@ pub fn item_props(core: &mut Core, ui: &mut Ui, dev: &str, sid: &str, iid: &str)
         });
         ui.separator();
         ui.vertical(|ui| {
-            ui.label(RichText::new(groups[g]).strong().color(theme::TEAL));
+            ui.label(RichText::new(groups[g]).strong().color(theme::teal()));
             ui.separator();
             match (sub, g) {
                 (0, 0) => general(core, ui, dev, &mut it, &h),
@@ -382,7 +382,7 @@ fn anim_appearance(core: &mut Core, ui: &mut Ui, dev: &str, it: &mut Item) {
             if r.fg.is_empty() { r.fg = "#000000".into(); }
             theme::color_edit(ui, &mut r.fg);
             ui.checkbox(&mut r.flash, "");
-            if ui.add(egui::Button::new(RichText::new("\u{2715}").color(theme::RED)).frame(false)).clicked() { del = Some(i); }
+            if ui.add(egui::Button::new(RichText::new("\u{2715}").color(theme::red())).frame(false)).clicked() { del = Some(i); }
             ui.end_row();
         }
     });
@@ -417,7 +417,7 @@ fn events(core: &mut Core, ui: &mut Ui, dev: &str, it: &mut Item, h: &model::Hmi
                 let cur = f.screen.clone();
                 egui::ComboBox::from_id_salt(("scrsel", &iid, key, i)).width(120.0).selected_text(h.screens.iter().find(|s| s.id == cur).map(|s| s.name.clone()).unwrap_or("<select>".into())).show_ui(ui, |ui| { for s in &h.screens { if ui.selectable_label(cur == s.id, &s.name).clicked() { f.screen = s.id.clone(); } } });
             } else { ui.label("-"); }
-            if ui.add(egui::Button::new(RichText::new("\u{2715}").color(theme::RED)).frame(false)).clicked() { del = Some(i); }
+            if ui.add(egui::Button::new(RichText::new("\u{2715}").color(theme::red())).frame(false)).clicked() { del = Some(i); }
             ui.end_row();
         }
         let mut add = String::new();

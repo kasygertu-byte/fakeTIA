@@ -12,19 +12,19 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     let core = &mut app.core;
     // header: title (left) + tabs (right)
     let (r, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 28.0), Sense::hover());
-    ui.painter().rect_filled(r, 0, theme::HEAD);
-    ui.painter().hline(r.x_range(), r.bottom(), Stroke::new(1.0, theme::LINE));
-    ui.painter().text(r.left_center() + Vec2::new(8.0, 0.0), Align2::LEFT_CENTER, sel_title(core), FontId::proportional(13.0), theme::TEXT);
+    ui.painter().rect_filled(r, 0, theme::head());
+    ui.painter().hline(r.x_range(), r.bottom(), Stroke::new(1.0, theme::line()));
+    ui.painter().text(r.left_center() + Vec2::new(8.0, 0.0), Align2::LEFT_CENTER, sel_title(core), FontId::proportional(13.0), theme::text());
     let mut x = r.right() - 8.0;
     for (tab, label, icon) in [(InspTab::Diagnostics, "Diagnostics", "diag"), (InspTab::Info, "Info", "info"), (InspTab::Properties, "Properties", "props")] {
-        let w = ui.painter().layout_no_wrap(label.into(), FontId::proportional(13.0), theme::TEXT).size().x + 34.0;
+        let w = ui.painter().layout_no_wrap(label.into(), FontId::proportional(13.0), theme::text()).size().x + 34.0;
         let tr = Rect::from_min_size(egui::pos2(x - w, r.top() + 2.0), Vec2::new(w, r.height() - 3.0));
         x -= w + 4.0;
         let resp = ui.interact(tr, ui.scope_id().with(label), Sense::click());
         let on = core.insp_tab == tab;
-        ui.painter().rect(tr, 2, if on { Color32::WHITE } else if resp.hovered() { theme::HOVER } else { theme::HEAD }, Stroke::new(1.0, if on { theme::LINE } else { Color32::TRANSPARENT }), egui::StrokeKind::Inside);
+        ui.painter().rect(tr, 2, if on { theme::content() } else if resp.hovered() { theme::hover() } else { theme::head() }, Stroke::new(1.0, if on { theme::line() } else { Color32::TRANSPARENT }), egui::StrokeKind::Inside);
         icons::paint(ui.painter(), Rect::from_min_size(tr.left_center() + Vec2::new(8.0, -8.0), Vec2::splat(16.0)), icon);
-        ui.painter().text(tr.left_center() + Vec2::new(28.0, 0.0), Align2::LEFT_CENTER, label, FontId::proportional(13.0), theme::TEXT);
+        ui.painter().text(tr.left_center() + Vec2::new(28.0, 0.0), Align2::LEFT_CENTER, label, FontId::proportional(13.0), theme::text());
         if resp.clicked() { core.insp_tab = tab; }
     }
     match core.insp_tab {
@@ -63,7 +63,7 @@ fn grouped(core: &mut Core, ui: &mut Ui, groups: &[&str], body: impl FnOnce(&mut
         ui.separator();
         ui.vertical(|ui| {
             ui.add_space(4.0);
-            ui.label(RichText::new(groups[g]).strong().color(theme::TEAL));
+            ui.label(RichText::new(groups[g]).strong().color(theme::teal()));
             ui.separator();
             body(core, ui, g);
         });
@@ -201,7 +201,7 @@ fn block_props(core: &mut Core, ui: &mut Ui, d: &str, b: &str) {
     let Some(blk) = core.proj.as_mut().and_then(|p| p.dev_mut(d)).and_then(|x| x.plc_mut()).and_then(|x| x.block_mut(b)) else { return };
     let mut changed = false;
     ui.add_space(4.0);
-    ui.label(RichText::new("General").strong().color(theme::TEAL));
+    ui.label(RichText::new("General").strong().color(theme::teal()));
     theme::form_row(ui, "Name", |ui| ui.label(&blk.name).on_hover_text("Rename in the project tree (F2)"));
     theme::form_row(ui, "Type", |ui| ui.label(match blk.ty.as_str() { "OB" => "Organization block", "FB" => "Function block", "FC" => "Function", _ => "Data block" }));
     theme::form_row(ui, "Number", |ui| { let mut n = blk.number as i64; if ui.add(egui::DragValue::new(&mut n).range(1..=65535)).changed() { blk.number = n as f64; changed = true; } });
@@ -225,7 +225,7 @@ fn elem_props(core: &mut Core, ui: &mut Ui, d: &str, b: &str, eid: &str) {
     let sp = crate::lad::spec(&e.k);
     let mut changed = false;
     ui.add_space(4.0);
-    ui.label(RichText::new(format!("{} ({})", sp.name, if sp.desc.is_empty() { sp.short } else { sp.desc })).strong().color(theme::TEAL));
+    ui.label(RichText::new(format!("{} ({})", sp.name, if sp.desc.is_empty() { sp.short } else { sp.desc })).strong().color(theme::teal()));
     if sp.dt.is_some() || sp.cls == crate::lad::Cls::Cmp || e.k == "CONV" {
         let cur = e.dt.clone().unwrap_or_else(|| "Auto".into());
         theme::form_row(ui, "Data type", |ui| {
@@ -262,7 +262,7 @@ fn elem_props(core: &mut Core, ui: &mut Ui, d: &str, b: &str, eid: &str) {
         let r = crate::plc::resolve(&plc, None, &v, false);
         theme::form_row(ui, &label, |ui| {
             if ui.add(egui::TextEdit::singleline(&mut v).desired_width(220.0)).changed() { if v.trim().is_empty() { e.ops.remove(&k); } else { e.ops.insert(k.clone(), v.clone()); } changed = true; }
-            if !v.is_empty() { if let Some(a) = r.addr { ui.label(RichText::new(a).color(theme::MUTED)); } else if !r.ty.is_empty() { ui.label(RichText::new(&r.ty).color(theme::MUTED)); } }
+            if !v.is_empty() { if let Some(a) = r.addr { ui.label(RichText::new(a).color(theme::muted())); } else if !r.ty.is_empty() { ui.label(RichText::new(&r.ty).color(theme::muted())); } }
         });
     }
     if changed { core.mark("Instruction properties"); }
@@ -295,7 +295,7 @@ fn info(core: &mut Core, ui: &mut Ui) {
                 for s in core.status.iter().rev().take(200).collect::<Vec<_>>().into_iter().rev() {
                     let (rr, _) = ui.allocate_exact_size(Vec2::splat(16.0), Sense::hover());
                     icons::paint(ui.painter(), rr, theme::msg_icon(s.ty));
-                    ui.label(RichText::new(s.time.format("%H:%M:%S").to_string()).color(theme::MUTED));
+                    ui.label(RichText::new(s.time.format("%H:%M:%S").to_string()).color(theme::muted()));
                     ui.label(&s.msg);
                     ui.end_row();
                 }
@@ -309,12 +309,12 @@ fn diagnostics(core: &mut Core, ui: &mut Ui) {
     if core.sims.is_empty() { theme::hint(ui, "  No device is online. Start the PLC simulation and go online to see diagnostics."); return; }
     egui::ScrollArea::vertical().id_salt("diag").auto_shrink([false, false]).show(ui, |ui| {
         for s in core.sims.values() {
-            ui.label(RichText::new(format!("{}  -  {}  {}", s.name, if s.state == crate::plc::Mode::Run { "RUN" } else { "STOP" }, if s.error { "(ERROR)" } else { "" })).strong().color(if s.error { theme::RED } else { theme::TEAL }));
+            ui.label(RichText::new(format!("{}  -  {}  {}", s.name, if s.state == crate::plc::Mode::Run { "RUN" } else { "STOP" }, if s.error { "(ERROR)" } else { "" })).strong().color(if s.error { theme::red() } else { theme::teal() }));
             egui::Grid::new(("dg", &s.dev_id)).striped(true).num_columns(3).spacing([12.0, 2.0]).show(ui, |ui| {
                 for d in s.diag.iter().take(30) {
                     let (rr, _) = ui.allocate_exact_size(Vec2::splat(16.0), Sense::hover());
                     icons::paint(ui.painter(), rr, theme::msg_icon(d.ty));
-                    ui.label(RichText::new(d.time.format("%H:%M:%S%.3f").to_string()).color(theme::MUTED));
+                    ui.label(RichText::new(d.time.format("%H:%M:%S%.3f").to_string()).color(theme::muted()));
                     ui.label(&d.text);
                     ui.end_row();
                 }

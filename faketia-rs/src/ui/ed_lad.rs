@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use egui::{Align2, Color32, FontId, Pos2, Rect, RichText, Sense, Stroke, Ui, Vec2};
+use egui::{Align2, FontId, Pos2, Rect, RichText, Sense, Stroke, Ui, Vec2};
 
 use crate::app::{Action, Clip, Core, Ed, LadSel, OpEdit, Sel};
 use crate::lad::{self, Cls};
@@ -327,9 +327,9 @@ pub fn show(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
         })
     } else { None };
     if ed.mon && !same {
-        egui::Frame::new().fill(Color32::from_rgb(0xff, 0xf3, 0xd6)).inner_margin(6).show(ui, |ui| {
+        egui::Frame::new().fill(theme::banner()).inner_margin(6).show(ui, |ui| {
             ui.set_width(ui.available_width());
-            ui.label(RichText::new("The online and offline versions of the block are different. Monitoring is not possible. Compile and download the block (Ctrl+L).").color(Color32::from_rgb(0x8a, 0x5a, 0x00)));
+            ui.label(RichText::new("The online and offline versions of the block are different. Monitoring is not possible. Compile and download the block (Ctrl+L).").color(theme::banner_text()));
         });
     }
     // paint source: compiled block while monitoring (has data types), else the offline block
@@ -370,11 +370,11 @@ pub fn show(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
             // header
             let (hr, hresp) = ui.allocate_exact_size(Vec2::new(min_w, 24.0), Sense::click());
             let net_sel = matches!(&ed.sel, LadSel::Net(n) if *n == net.id);
-            ui.painter().rect_filled(hr, 0, if net_sel { theme::SEL } else { theme::HEAD2 });
-            ui.painter().hline(hr.x_range(), hr.top(), Stroke::new(1.0, Color32::from_rgb(0xd0, 0xd8, 0xe0)));
+            ui.painter().rect_filled(hr, 0, if net_sel { theme::sel() } else { theme::head2() });
+            ui.painter().hline(hr.x_range(), hr.top(), Stroke::new(1.0, theme::line()));
             let tg = Rect::from_center_size(Pos2::new(hr.left() + 12.0, hr.center().y), Vec2::splat(14.0));
-            ui.painter().text(tg.center(), Align2::CENTER_CENTER, if collapsed { "\u{25B7}" } else { "\u{25E2}" }, FontId::proportional(9.0), theme::MUTED);
-            ui.painter().text(Pos2::new(hr.left() + 24.0, hr.center().y), Align2::LEFT_CENTER, format!("Network {}:", ni + 1), FontId::proportional(13.0), theme::TEXT);
+            ui.painter().text(tg.center(), Align2::CENTER_CENTER, if collapsed { "\u{25B7}" } else { "\u{25E2}" }, FontId::proportional(9.0), theme::muted());
+            ui.painter().text(Pos2::new(hr.left() + 24.0, hr.center().y), Align2::LEFT_CENTER, format!("Network {}:", ni + 1), FontId::proportional(13.0), theme::text());
             let title_rect = Rect::from_min_max(Pos2::new(hr.left() + 100.0, hr.top() + 2.0), Pos2::new(hr.right() - 10.0, hr.bottom() - 2.0));
             if let Some(b) = blk_mut(core, ed) {
                 if let Some(n) = b.networks.iter_mut().find(|n| n.id == net.id) {
@@ -448,7 +448,7 @@ pub fn show(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
 }
 
 fn toolbar(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
-    egui::Frame::new().fill(Color32::from_rgb(0xf4, 0xf6, 0xf8)).inner_margin(egui::Margin::symmetric(6, 2)).show(ui, |ui| {
+    egui::Frame::new().fill(theme::toolbar()).inner_margin(egui::Margin::symmetric(6, 2)).show(ui, |ui| {
         ui.set_width(ui.available_width());
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 1.0;
@@ -477,9 +477,9 @@ pub fn iface_editor_pub(ed: &mut Ed, core: &mut Core, ui: &mut Ui) { iface_edito
 
 fn iface_editor(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
     let (hr, hresp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 24.0), Sense::click());
-    ui.painter().rect_filled(hr, 0, Color32::from_rgb(0xe8, 0xed, 0xf2));
-    ui.painter().text(hr.left_center() + Vec2::new(12.0, 0.0), Align2::CENTER_CENTER, if ed.iface_open { "\u{25E2}" } else { "\u{25B7}" }, FontId::proportional(9.0), theme::MUTED);
-    ui.painter().text(hr.left_center() + Vec2::new(24.0, 0.0), Align2::LEFT_CENTER, "Block interface", FontId::proportional(13.0), theme::TEXT);
+    ui.painter().rect_filled(hr, 0, theme::head2());
+    ui.painter().text(hr.left_center() + Vec2::new(12.0, 0.0), Align2::CENTER_CENTER, if ed.iface_open { "\u{25E2}" } else { "\u{25B7}" }, FontId::proportional(9.0), theme::muted());
+    ui.painter().text(hr.left_center() + Vec2::new(24.0, 0.0), Align2::LEFT_CENTER, "Block interface", FontId::proportional(13.0), theme::text());
     if hresp.clicked() { ed.iface_open = !ed.iface_open; }
     if !ed.iface_open { return; }
     let fbs: Vec<String> = plc_of(core, ed).map(|p| p.blocks.iter().filter(|b| b.ty == "FB").map(|b| b.name.clone()).collect()).unwrap_or_default();
@@ -492,13 +492,13 @@ fn iface_editor(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
             for h in ["", "Name", "Data type", "Default value", "Comment"] { ui.label(RichText::new(h).strong()); }
             ui.end_row();
             for sec in sections {
-                ui.label(RichText::new("\u{25E2}").size(9.0).color(theme::MUTED));
-                ui.label(RichText::new(sec).strong().color(theme::TEAL));
+                ui.label(RichText::new("\u{25E2}").size(9.0).color(theme::muted()));
+                ui.label(RichText::new(sec).strong().color(theme::teal()));
                 ui.end_row();
                 let list = b.iface.sec_mut(sec);
                 let mut del = None;
                 for (i, v) in list.iter_mut().enumerate() {
-                    if v.sys { ui.label(""); } else if ui.add(egui::Button::new(RichText::new("\u{2715}").color(theme::RED)).frame(false)).on_hover_text("Delete").clicked() { del = Some(i); }
+                    if v.sys { ui.label(""); } else if ui.add(egui::Button::new(RichText::new("\u{2715}").color(theme::red())).frame(false)).on_hover_text("Delete").clicked() { del = Some(i); }
                     if v.sys { ui.label(&v.name); ui.label(&v.ty); ui.label(""); } else {
                         changed |= ui.add_sized([160.0, 20.0], egui::TextEdit::singleline(&mut v.name)).changed();
                         egui::ComboBox::from_id_salt(("ty", &v.id)).width(120.0).selected_text(v.ty.clone()).show_ui(ui, |ui| {
@@ -530,7 +530,7 @@ fn iface_editor(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
     });
     if let Some(e) = err { core.alert(e); }
     if changed { core.mark("Interface"); }
-    ui.painter().hline(ui.max_rect().x_range(), ui.cursor().top(), Stroke::new(2.0, Color32::from_rgb(0xc5, 0xce, 0xd7)));
+    ui.painter().hline(ui.max_rect().x_range(), ui.cursor().top(), Stroke::new(2.0, theme::line()));
     ui.add_space(6.0);
 }
 
@@ -560,7 +560,7 @@ fn op_editor(ed: &mut Ed, core: &mut Core, ui: &mut Ui, h: &HitR, plc: &Plc, blk
                     for (i, (v, d)) in list.iter().enumerate() {
                         let r = ui.horizontal(|ui| {
                             let l = ui.selectable_label(i as i32 == ac, v);
-                            ui.label(RichText::new(d).color(theme::MUTED).size(11.0));
+                            ui.label(RichText::new(d).color(theme::muted()).size(11.0));
                             l
                         }).inner;
                         if i as i32 == ac { r.scroll_to_me(None); }

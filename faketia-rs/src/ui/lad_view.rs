@@ -8,6 +8,7 @@ use crate::app::LadSel;
 use crate::lad::{self, Cls, Pin};
 use crate::model::{Block, Elem, Network, Node, Plc, Series};
 use crate::plc;
+use crate::ui::theme;
 use crate::types::{self, Value};
 
 const GAP: f32 = 16.0;
@@ -68,10 +69,7 @@ fn f_addr() -> FontId { FontId::proportional(10.5) }
 fn f_pin() -> FontId { FontId::proportional(11.0) }
 fn f_name() -> FontId { FontId::proportional(12.5) }
 
-const WIRE: Color32 = Color32::from_rgb(0x30, 0x3a, 0x42);
 const ON: Color32 = Color32::from_rgb(0x19, 0xb0, 0x19);
-const OFF: Color32 = Color32::from_rgb(0x2c, 0x64, 0xd8);
-const SELC: Color32 = Color32::from_rgb(0xbf, 0xdc, 0xf6);
 
 impl<'a> L<'a> {
     fn tw(&self, s: &str, f: FontId) -> f32 { self.p.layout_no_wrap(s.to_string(), f, Color32::BLACK).size().x }
@@ -177,14 +175,14 @@ impl<'a> L<'a> {
     fn wire(&self, a: Pos2, b: Pos2, key: &str) {
         if a == b { return; }
         match self.mon_on(key) {
-            None => { self.p.line_segment([a, b], Stroke::new(1.4, WIRE)); }
+            None => { self.p.line_segment([a, b], Stroke::new(1.4, theme::wire())); }
             Some(true) => { self.p.line_segment([a, b], Stroke::new(2.4, ON)); }
-            Some(false) => { self.p.add(Shape::dashed_line(&[a, b], Stroke::new(1.4, OFF), 4.0, 3.0)); }
+            Some(false) => { self.p.add(Shape::dashed_line(&[a, b], Stroke::new(1.4, theme::mon_off()), 4.0, 3.0)); }
         }
     }
     fn text(&self, pos: Pos2, al: Align2, s: &str, f: FontId, c: Color32) -> Rect { self.p.text(pos, al, s, f, c) }
     fn op_text(&mut self, pos: Pos2, al: Align2, d: &Disp, eid: &str, key: &str) {
-        let col = match d.cls { DCls::Ok => Color32::BLACK, DCls::Ph => Color32::from_rgb(0xcc, 0x10, 0x10), DCls::Opt => Color32::from_rgb(0x99, 0xa2, 0xab), DCls::Bad => Color32::from_rgb(0xcc, 0x10, 0x10) };
+        let col = match d.cls { DCls::Ok => theme::ink(), DCls::Ph => Color32::from_rgb(0xcc, 0x10, 0x10), DCls::Opt => Color32::from_rgb(0x99, 0xa2, 0xab), DCls::Bad => Color32::from_rgb(0xcc, 0x10, 0x10) };
         let r = self.text(pos, al, &d.sym, f_op(), col);
         if d.cls == DCls::Bad { self.p.line_segment([r.left_bottom() + Vec2::new(0.0, 1.0), r.right_bottom() + Vec2::new(0.0, 1.0)], Stroke::new(1.0, Color32::from_rgb(0xcc, 0x10, 0x10))); }
         let hot = self.o.hot == Some(&Hit::Op(eid.into(), key.into()));
@@ -201,8 +199,8 @@ impl<'a> L<'a> {
         let x = match al { Align2::RIGHT_CENTER => pos.x - w, Align2::CENTER_CENTER => pos.x - w / 2.0, _ => pos.x };
         let r = Rect::from_min_size(Pos2::new(x, pos.y - 7.0), Vec2::new(w, 13.0));
         let f = *v == Value::Bool(false);
-        self.p.rect_filled(r, 2, if f { Color32::from_rgb(0xdd, 0xe8, 0xfa) } else { Color32::from_rgb(0xd5, 0xf2, 0xd5) });
-        self.p.text(r.left_center() + Vec2::new(3.0, 0.0), Align2::LEFT_CENTER, s, f_addr(), if f { OFF } else { Color32::from_rgb(0x10, 0x70, 0x10) });
+        self.p.rect_filled(r, 2, if f { theme::mon_bg_off() } else { theme::mon_bg() });
+        self.p.text(r.left_center() + Vec2::new(3.0, 0.0), Align2::LEFT_CENTER, s, f_addr(), if f { theme::mon_off() } else { theme::mon_text() });
     }
     fn slot(&mut self, sid: &str, i: usize, x: f32, ry: f32, w: f32) {
         let r = Rect::from_min_size(Pos2::new(x, ry - 7.0), Vec2::new(w.max(6.0), 14.0));
@@ -273,12 +271,12 @@ impl<'a> L<'a> {
         let ok = format!("o{}", e.id);
         let er = Rect::from_min_size(Pos2::new(x, y), Vec2::new(m.w, m.h));
         let selected = matches!(self.o.sel, LadSel::Elem { ids, .. } if ids.contains(&e.id));
-        if selected { self.p.rect_filled(er, 2, SELC); }
+        if selected { self.p.rect_filled(er, 2, theme::sel_elem()); }
         if self.o.hot == Some(&Hit::Elem(e.id.clone())) { self.p.rect_stroke(er, 2, Stroke::new(1.5, Color32::from_rgb(0xf5, 0xa6, 0x23)), StrokeKind::Inside); }
         self.hits.push(HitR { r: er, h: Hit::Elem(e.id.clone()), anchor: 0.0 });
         let cx = x + m.w / 2.0;
         let cst = self.mon_on(&format!("c{}", e.id));
-        let sym_col = match cst { None => Color32::BLACK, Some(true) => ON, Some(false) => OFF };
+        let sym_col = match cst { None => theme::ink(), Some(true) => ON, Some(false) => theme::mon_off() };
         let sw = if cst == Some(true) { 2.2 } else { 1.6 };
         match sp.cls {
             Cls::Contact => {
@@ -292,11 +290,11 @@ impl<'a> L<'a> {
                 if e.k == "NOT" { self.text(Pos2::new(cx, ry), Align2::CENTER_CENTER, "NOT", FontId::proportional(9.0), sym_col); }
                 if !sp.noop {
                     let d = self.disp(e, "op", "Bool", true);
-                    if !d.addr.is_empty() { self.text(Pos2::new(cx, y + 7.0), Align2::CENTER_CENTER, &d.addr, f_addr(), Color32::from_rgb(0x55, 0x61, 0x6b)); }
+                    if !d.addr.is_empty() { self.text(Pos2::new(cx, y + 7.0), Align2::CENTER_CENTER, &d.addr, f_addr(), theme::addr()); }
                     self.op_text(Pos2::new(cx, y + 21.0), Align2::CENTER_CENTER, &d, &e.id, "op");
                     if sp.edge {
                         let dm = self.disp(e, "mem", "Bool", true);
-                        if !dm.addr.is_empty() { self.text(Pos2::new(cx, ry + 22.0), Align2::CENTER_CENTER, &dm.addr, f_addr(), Color32::from_rgb(0x55, 0x61, 0x6b)); }
+                        if !dm.addr.is_empty() { self.text(Pos2::new(cx, ry + 22.0), Align2::CENTER_CENTER, &dm.addr, f_addr(), theme::addr()); }
                         self.op_text(Pos2::new(cx, ry + 35.0), Align2::CENTER_CENTER, &dm, &e.id, "mem");
                     }
                 }
@@ -317,23 +315,23 @@ impl<'a> L<'a> {
                     _ => {}
                 }
                 let d = self.disp(e, "op", "Bool", true);
-                if !d.addr.is_empty() { self.text(Pos2::new(cx, y + 7.0), Align2::CENTER_CENTER, &d.addr, f_addr(), Color32::from_rgb(0x55, 0x61, 0x6b)); }
+                if !d.addr.is_empty() { self.text(Pos2::new(cx, y + 7.0), Align2::CENTER_CENTER, &d.addr, f_addr(), theme::addr()); }
                 self.op_text(Pos2::new(cx, y + 21.0), Align2::CENTER_CENTER, &d, &e.id, "op");
             }
             Cls::Cmp => {
                 self.wire(Pos2::new(x, ry), Pos2::new(cx - 22.0, ry), in_key);
                 self.wire(Pos2::new(cx + 22.0, ry), Pos2::new(x + m.w, ry), &ok);
                 let br = Rect::from_min_size(Pos2::new(cx - 22.0, ry - 15.0), Vec2::new(44.0, 30.0));
-                self.p.rect(br, 0, Color32::WHITE, Stroke::new(sw, if cst.is_some() { sym_col } else { WIRE }), StrokeKind::Inside);
-                self.text(Pos2::new(cx, ry - 6.0), Align2::CENTER_CENTER, sp.sym, f_name(), Color32::BLACK);
+                self.p.rect(br, 0, theme::content(), Stroke::new(sw, if cst.is_some() { sym_col } else { theme::wire() }), StrokeKind::Inside);
+                self.text(Pos2::new(cx, ry - 6.0), Align2::CENTER_CENTER, sp.sym, f_name(), theme::ink());
                 let dtr = self.text(Pos2::new(cx, ry + 7.0), Align2::CENTER_CENTER, e.dt.as_deref().unwrap_or("Auto"), FontId::proportional(10.0), Color32::from_rgb(0x2c, 0x74, 0xc9));
                 self.hits.push(HitR { r: dtr.expand(2.0), h: Hit::Dt(e.id.clone()), anchor: 0.5 });
                 let (d1, d2) = (self.disp(e, "in1", "num", true), self.disp(e, "in2", "num", true));
                 let dt = e.c.as_ref().map(|c| c.dt.clone()).unwrap_or_else(|| "Int".into());
-                match self.o.mon { Some(mm) => self.mon_val(Pos2::new(cx, y + 6.0), mm.get(&format!("v{}.in1", e.id)), &dt, Align2::CENTER_CENTER), None => { if !d1.addr.is_empty() { self.text(Pos2::new(cx, y + 7.0), Align2::CENTER_CENTER, &d1.addr, f_addr(), Color32::from_rgb(0x55, 0x61, 0x6b)); } } }
+                match self.o.mon { Some(mm) => self.mon_val(Pos2::new(cx, y + 6.0), mm.get(&format!("v{}.in1", e.id)), &dt, Align2::CENTER_CENTER), None => { if !d1.addr.is_empty() { self.text(Pos2::new(cx, y + 7.0), Align2::CENTER_CENTER, &d1.addr, f_addr(), theme::addr()); } } }
                 self.op_text(Pos2::new(cx, y + 20.0), Align2::CENTER_CENTER, &d1, &e.id, "in1");
                 self.op_text(Pos2::new(cx, ry + 25.0), Align2::CENTER_CENTER, &d2, &e.id, "in2");
-                match self.o.mon { Some(mm) => self.mon_val(Pos2::new(cx, ry + 40.0), mm.get(&format!("v{}.in2", e.id)), &dt, Align2::CENTER_CENTER), None => { if !d2.addr.is_empty() { self.text(Pos2::new(cx, ry + 38.0), Align2::CENTER_CENTER, &d2.addr, f_addr(), Color32::from_rgb(0x55, 0x61, 0x6b)); } } }
+                match self.o.mon { Some(mm) => self.mon_val(Pos2::new(cx, ry + 40.0), mm.get(&format!("v{}.in2", e.id)), &dt, Align2::CENTER_CENTER), None => { if !d2.addr.is_empty() { self.text(Pos2::new(cx, ry + 38.0), Align2::CENTER_CENTER, &d2.addr, f_addr(), theme::addr()); } } }
             }
             Cls::Box => {
                 let g = self.g[&e.id].clone();
@@ -341,9 +339,9 @@ impl<'a> L<'a> {
                 let (top, bot) = (y + g.box_top, y + g.box_bot);
                 let bst = self.mon_on(in_key);
                 let br = Rect::from_min_max(Pos2::new(bx, top), Pos2::new(bx + g.bw, bot));
-                self.p.rect(br, 0, Color32::WHITE, Stroke::new(if bst == Some(true) { 2.2 } else { 1.4 }, match bst { None => WIRE, Some(true) => ON, Some(false) => OFF }), StrokeKind::Inside);
+                self.p.rect(br, 0, theme::content(), Stroke::new(if bst == Some(true) { 2.2 } else { 1.4 }, match bst { None => theme::wire(), Some(true) => ON, Some(false) => theme::mon_off() }), StrokeKind::Inside);
                 let name = self.box_name(e);
-                let nr = self.text(Pos2::new(bx + g.bw / 2.0, top + 11.0), Align2::CENTER_CENTER, &name, f_name(), if e.k == "EMPTY" { Color32::from_rgb(0xcc, 0x10, 0x10) } else { Color32::BLACK });
+                let nr = self.text(Pos2::new(bx + g.bw / 2.0, top + 11.0), Align2::CENTER_CENTER, &name, f_name(), if e.k == "EMPTY" { Color32::from_rgb(0xcc, 0x10, 0x10) } else { theme::ink() });
                 if e.k == "EMPTY" { self.hits.push(HitR { r: nr.expand(4.0), h: Hit::BoxName(e.id.clone()), anchor: 0.5 }); }
                 let sub = self.box_sub(e);
                 if !sub.is_empty() {
@@ -352,24 +350,24 @@ impl<'a> L<'a> {
                     if dt_click { self.hits.push(HitR { r: sr.expand(2.0), h: Hit::Dt(e.id.clone()), anchor: 0.5 }); }
                 }
                 if let Some(td) = &g.top_d {
-                    if !td.addr.is_empty() { self.text(Pos2::new(bx + g.bw / 2.0, top - 22.0), Align2::CENTER_CENTER, &td.addr, f_addr(), Color32::from_rgb(0x55, 0x61, 0x6b)); }
+                    if !td.addr.is_empty() { self.text(Pos2::new(bx + g.bw / 2.0, top - 22.0), Align2::CENTER_CENTER, &td.addr, f_addr(), theme::addr()); }
                     let key = if lad::spec(&e.k).top { "op" } else { "inst" };
                     self.op_text(Pos2::new(bx + g.bw / 2.0, top - 9.0), Align2::CENTER_CENTER, td, &e.id, key);
                 }
                 let dt = e.c.as_ref().map(|c| c.dt.clone()).unwrap_or_else(|| "Int".into());
                 for (i, p) in g.inputs.iter().enumerate() {
                     let py = ry + i as f32 * PIN;
-                    if !p.n.is_empty() { self.text(Pos2::new(bx + 4.0, py), Align2::LEFT_CENTER, &p.n, f_pin(), Color32::from_rgb(0x33, 0x33, 0x33)); }
+                    if !p.n.is_empty() { self.text(Pos2::new(bx + 4.0, py), Align2::LEFT_CENTER, &p.n, f_pin(), theme::ink()); }
                     if i == 0 && p.rung { self.wire(Pos2::new(x, py), Pos2::new(bx, py), in_key); continue; }
-                    self.p.line_segment([Pos2::new(bx - 12.0, py), Pos2::new(bx, py)], Stroke::new(1.4, WIRE));
+                    self.p.line_segment([Pos2::new(bx - 12.0, py), Pos2::new(bx, py)], Stroke::new(1.4, theme::wire()));
                     if let Some(d) = &g.in_d[i] { self.op_text(Pos2::new(bx - 14.0, py), Align2::RIGHT_CENTER, d, &e.id, &p.n); }
                     if let Some(mm) = self.o.mon { let t = if p.ty == "num" || p.ty == "any" { dt.clone() } else { p.ty.clone() }; self.mon_val(Pos2::new(bx - 14.0, py - 12.0), mm.get(&format!("v{}.{}", e.id, p.n)), &t, Align2::RIGHT_CENTER); }
                 }
                 for (i, p) in g.outputs.iter().enumerate() {
                     let py = ry + i as f32 * PIN;
-                    if !p.n.is_empty() { self.text(Pos2::new(bx + g.bw - 4.0, py), Align2::RIGHT_CENTER, &p.n, f_pin(), Color32::from_rgb(0x33, 0x33, 0x33)); }
+                    if !p.n.is_empty() { self.text(Pos2::new(bx + g.bw - 4.0, py), Align2::RIGHT_CENTER, &p.n, f_pin(), theme::ink()); }
                     if i == 0 && p.rung { self.wire(Pos2::new(bx + g.bw, py), Pos2::new(x + m.w, py), &ok); continue; }
-                    self.p.line_segment([Pos2::new(bx + g.bw, py), Pos2::new(bx + g.bw + 12.0, py)], Stroke::new(1.4, WIRE));
+                    self.p.line_segment([Pos2::new(bx + g.bw, py), Pos2::new(bx + g.bw + 12.0, py)], Stroke::new(1.4, theme::wire()));
                     if let Some(d) = &g.out_d[i] { self.op_text(Pos2::new(bx + g.bw + 14.0, py), Align2::LEFT_CENTER, d, &e.id, &p.n); }
                     if let Some(mm) = self.o.mon { let t = if p.ty == "num" || p.ty == "any" { dt.clone() } else { p.ty.clone() }; self.mon_val(Pos2::new(bx + g.bw + 14.0, py - 12.0), mm.get(&format!("v{}.{}", e.id, p.n)), &t, Align2::LEFT_CENTER); }
                 }
@@ -393,7 +391,7 @@ pub fn paint(p: &Painter, origin: Pos2, net: &Network, o: &Opts) -> Vec<HitR> {
     let w = o.min_w.max(16.0 + m.w + 120.0);
     let (x0, y0) = (origin.x + 16.0, origin.y + 4.0);
     let rail_on = l.mon_on(&format!("r{}", net.id));
-    p.line_segment([Pos2::new(x0, y0), Pos2::new(x0, y0 + m.h)], Stroke::new(3.0, if rail_on == Some(true) { ON } else { WIRE }));
+    p.line_segment([Pos2::new(x0, y0), Pos2::new(x0, y0 + m.h)], Stroke::new(3.0, if rail_on == Some(true) { ON } else { theme::wire() }));
     l.series(&net.rung, x0, y0, &format!("r{}", net.id), true, Some(origin.x + w - 10.0));
     l.hits
 }

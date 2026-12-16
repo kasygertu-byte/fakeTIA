@@ -1,6 +1,6 @@
 //! Project view: menu bar, toolbar, status bar, panel layout and the editor area.
 
-use egui::{Align2, Color32, FontId, Rect, RichText, Sense, Stroke, Ui, Vec2};
+use egui::{Align2, FontId, Rect, RichText, Sense, Stroke, Ui, Vec2};
 
 use crate::app::{Action, App, Core, Ed, EdKind};
 use crate::model::DevType;
@@ -8,14 +8,14 @@ use crate::plc::Mode;
 use crate::ui::{self, theme};
 
 pub fn show(app: &mut App, ui: &mut Ui) {
-    egui::Panel::top("menubar").frame(egui::Frame::new().fill(Color32::from_rgb(0xf4, 0xf6, 0xf8)).inner_margin(egui::Margin::symmetric(4, 2))).show(ui, |ui| menubar(app, ui));
-    egui::Panel::top("toolbar").frame(egui::Frame::new().fill(Color32::from_rgb(0xf4, 0xf6, 0xf8)).inner_margin(egui::Margin::symmetric(6, 3)).stroke(Stroke::new(1.0, theme::LINE))).show(ui, |ui| toolbar(app, ui));
-    egui::Panel::bottom("statusbar").exact_size(30.0).frame(egui::Frame::new().fill(Color32::from_rgb(0xdc, 0xe3, 0xe9)).inner_margin(egui::Margin::symmetric(4, 2))).show(ui, |ui| statusbar(app, ui));
-    egui::Panel::left("tree").default_size(280.0).size_range(180.0..=520.0).frame(egui::Frame::new().fill(Color32::WHITE).stroke(Stroke::new(1.0, theme::LINE))).show(ui, |ui| ui::tree::show(app, ui));
-    egui::Panel::right("tcvtabs").exact_size(26.0).resizable(false).frame(egui::Frame::new().fill(Color32::from_rgb(0xdd, 0xe4, 0xea))).show(ui, |ui| ui::taskcards::vtabs(app, ui));
-    egui::Panel::right("taskcards").default_size(300.0).size_range(200.0..=520.0).frame(egui::Frame::new().fill(Color32::WHITE).stroke(Stroke::new(1.0, theme::LINE))).show(ui, |ui| ui::taskcards::show(app, ui));
-    egui::Panel::bottom("inspector").default_size(240.0).size_range(120.0..=600.0).frame(egui::Frame::new().fill(Color32::WHITE).stroke(Stroke::new(1.0, theme::LINE))).show(ui, |ui| ui::inspector::show(app, ui));
-    egui::CentralPanel::default().frame(egui::Frame::new().fill(Color32::WHITE).stroke(Stroke::new(1.0, theme::LINE))).show(ui, |ui| editor_area(app, ui));
+    egui::Panel::top("menubar").frame(egui::Frame::new().fill(theme::toolbar()).inner_margin(egui::Margin::symmetric(4, 2))).show(ui, |ui| menubar(app, ui));
+    egui::Panel::top("toolbar").frame(egui::Frame::new().fill(theme::toolbar()).inner_margin(egui::Margin::symmetric(6, 3)).stroke(Stroke::new(1.0, theme::line()))).show(ui, |ui| toolbar(app, ui));
+    egui::Panel::bottom("statusbar").exact_size(30.0).frame(egui::Frame::new().fill(theme::statusbar()).inner_margin(egui::Margin::symmetric(4, 2))).show(ui, |ui| statusbar(app, ui));
+    egui::Panel::left("tree").default_size(280.0).size_range(180.0..=520.0).frame(egui::Frame::new().fill(theme::content()).stroke(Stroke::new(1.0, theme::line()))).show(ui, |ui| ui::tree::show(app, ui));
+    egui::Panel::right("tcvtabs").exact_size(26.0).resizable(false).frame(egui::Frame::new().fill(theme::head())).show(ui, |ui| ui::taskcards::vtabs(app, ui));
+    egui::Panel::right("taskcards").default_size(300.0).size_range(200.0..=520.0).frame(egui::Frame::new().fill(theme::content()).stroke(Stroke::new(1.0, theme::line()))).show(ui, |ui| ui::taskcards::show(app, ui));
+    egui::Panel::bottom("inspector").default_size(240.0).size_range(120.0..=600.0).frame(egui::Frame::new().fill(theme::content()).stroke(Stroke::new(1.0, theme::line()))).show(ui, |ui| ui::inspector::show(app, ui));
+    egui::CentralPanel::default().frame(egui::Frame::new().fill(theme::content()).stroke(Stroke::new(1.0, theme::line()))).show(ui, |ui| editor_area(app, ui));
 }
 
 fn item(ui: &mut Ui, icon: &str, label: &str, sc: &str) -> bool {
@@ -27,6 +27,12 @@ fn item(ui: &mut Ui, icon: &str, label: &str, sc: &str) -> bool {
         b
     }).inner;
     if r.clicked() { ui.close(); true } else { false }
+}
+
+/// "Dark mode" checkbox (View and Options menus).
+fn dark_toggle(ui: &mut Ui) {
+    let mut on = theme::dark();
+    if ui.checkbox(&mut on, "Dark mode").clicked() { theme::set_dark(ui.ctx(), on); ui.close(); }
 }
 
 fn menubar(app: &mut App, ui: &mut Ui) {
@@ -58,6 +64,8 @@ fn menubar(app: &mut App, ui: &mut Ui) {
         ui.menu_button("View", |ui| {
             if item(ui, "portal", "Portal view", "") { app.core.act(Action::ShowPortal); }
             if item(ui, "project", "Project view", "") { app.core.act(Action::ShowProject); }
+            ui.separator();
+            dark_toggle(ui);
         });
         ui.menu_button("Insert", |ui| {
             if item(ui, "lad-net", "Network", "Ctrl+R") { app.core.act(Action::EdCmd("insertNetwork".into())); }
@@ -77,7 +85,7 @@ fn menubar(app: &mut App, ui: &mut Ui) {
             if item(ui, "diag", "Online & diagnostics", "") { if let Some(d) = app.cur_plc() { app.core.act(Action::OpenEditor { kind: EdKind::Diag, dev: d.clone(), obj: d, net: None, line: None }); } }
         });
         ui.menu_button("Options", |ui| {
-            ui.label(RichText::new("Settings are not available in this simulator.").color(theme::MUTED));
+            dark_toggle(ui);
         });
         ui.menu_button("Tools", |ui| {
             if item(ui, "", "Load example project", "") { app.core.act(Action::OpenExample); }
@@ -119,8 +127,8 @@ fn toolbar(app: &mut App, ui: &mut Ui) {
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.vertical(|ui| {
                 ui.with_layout(egui::Layout::top_down(egui::Align::Max), |ui| {
-                    ui.label(RichText::new("Training Integrated Automation").size(11.0).color(theme::TEAL2));
-                    ui.label(RichText::new("P O R T A L").size(17.0).color(theme::TEAL));
+                    ui.label(RichText::new("Training Integrated Automation").size(11.0).color(theme::teal2()));
+                    ui.label(RichText::new("P O R T A L").size(17.0).color(theme::teal()));
                 });
             });
         });
@@ -165,10 +173,10 @@ fn statusbar(app: &mut App, ui: &mut Ui) {
         for (i, (icon, title)) in tabs.iter().enumerate() {
             let on = app.active == Some(i);
             let (r, resp) = ui.allocate_exact_size(Vec2::new(w, 24.0), Sense::click());
-            ui.painter().rect(r, 2, if on { Color32::WHITE } else if resp.hovered() { theme::HOVER } else { Color32::from_rgb(0xe8, 0xed, 0xf1) }, Stroke::new(1.0, if on { theme::TEAL2 } else { theme::LINE }), egui::StrokeKind::Inside);
+            ui.painter().rect(r, 2, if on { theme::content() } else if resp.hovered() { theme::hover() } else { theme::head2() }, Stroke::new(1.0, if on { theme::teal2() } else { theme::line() }), egui::StrokeKind::Inside);
             ui::icons::paint(ui.painter(), Rect::from_min_size(r.min + Vec2::new(5.0, 4.0), Vec2::splat(16.0)), icon);
             let clip = ui.painter().with_clip_rect(r.shrink(2.0));
-            clip.text(r.left_center() + Vec2::new(25.0, 0.0), Align2::LEFT_CENTER, title, FontId::proportional(12.5), if on { theme::TEXT } else { theme::MUTED });
+            clip.text(r.left_center() + Vec2::new(25.0, 0.0), Align2::LEFT_CENTER, title, FontId::proportional(12.5), if on { theme::text() } else { theme::muted() });
             if resp.clicked() { app.core.act(Action::Activate(i)); }
             if resp.middle_clicked() { app.core.act(Action::CloseEditor(i)); }
             resp.context_menu(|ui| { if ui.button("Close").clicked() { app.core.act(Action::CloseEditor(i)); ui.close(); } if ui.button("Close all").clicked() { app.core.act(Action::CloseAll); ui.close(); } });
@@ -186,7 +194,7 @@ fn statusbar(app: &mut App, ui: &mut Ui) {
 fn editor_area(app: &mut App, ui: &mut Ui) {
     let Some(i) = app.active.filter(|i| *i < app.eds.len()) else {
         ui.centered_and_justified(|ui| {
-            ui.label(RichText::new("Double-click an object in the project tree to open it.").color(theme::MUTED));
+            ui.label(RichText::new("Double-click an object in the project tree to open it.").color(theme::muted()));
         });
         return;
     };
@@ -195,19 +203,19 @@ fn editor_area(app: &mut App, ui: &mut Ui) {
     // header with breadcrumbs
     let (r, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 26.0), Sense::hover());
     let p = ui.painter();
-    p.rect_filled(r, 0, if online { theme::ORANGE } else { theme::HEAD });
+    p.rect_filled(r, 0, if online { theme::orange() } else { theme::head() });
     let pname = app.core.proj.as_ref().map(|p| p.name.clone()).unwrap_or_default();
     let mut x = r.left() + 8.0;
     let mut parts = vec![pname];
     parts.extend(crumbs);
     for (k, c) in parts.iter().enumerate() {
-        let rr = p.text(egui::pos2(x, r.center().y), Align2::LEFT_CENTER, c, FontId::proportional(13.0), theme::TEXT);
+        let rr = p.text(egui::pos2(x, r.center().y), Align2::LEFT_CENTER, c, FontId::proportional(13.0), theme::text());
         x = rr.right() + 6.0;
-        if k + 1 < parts.len() { let rr = p.text(egui::pos2(x, r.center().y), Align2::LEFT_CENTER, "\u{25B8}", FontId::proportional(10.0), theme::MUTED); x = rr.right() + 6.0; }
+        if k + 1 < parts.len() { let rr = p.text(egui::pos2(x, r.center().y), Align2::LEFT_CENTER, "\u{25B8}", FontId::proportional(10.0), theme::muted()); x = rr.right() + 6.0; }
     }
     let close = Rect::from_center_size(egui::pos2(r.right() - 14.0, r.center().y), Vec2::splat(18.0));
     let cr = ui.interact(close, ui.scope_id().with("closeed"), Sense::click());
-    ui.painter().text(close.center(), Align2::CENTER_CENTER, "\u{2715}", FontId::proportional(13.0), if cr.hovered() { theme::RED } else { theme::TEXT });
+    ui.painter().text(close.center(), Align2::CENTER_CENTER, "\u{2715}", FontId::proportional(13.0), if cr.hovered() { theme::red() } else { theme::text() });
     if cr.clicked() { app.core.act(Action::CloseEditor(i)); }
     let App { core, eds, tc_state, .. } = app;
     let ed = &mut eds[i];

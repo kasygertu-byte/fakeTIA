@@ -9,7 +9,7 @@ use crate::app::{Action, App, EdKind, LadSel, Sel};
 use crate::model::{self, catalog_hmi, catalog_plc, uid, unique_name, DevType, Elem, Node, Tag, Var};
 use crate::plc::{CompileResult, Mode, MsgType};
 use crate::types;
-use crate::ui::theme::{self, TEAL};
+use crate::ui::theme;
 
 #[derive(Clone, Debug)]
 pub enum ConfirmAct { StartSim(String), CloseProject, Quit, DeleteDevice(String), DeleteBlock(String, String), Mres(String) }
@@ -77,7 +77,7 @@ impl Dialog {
 /// Dialog frame: title bar + body + button row. Returns which button was pressed (index) if any.
 fn frame(ctx: &Context, id: &str, title: &str, width: f32, buttons: &[(&str, bool)], body: impl FnOnce(&mut egui::Ui)) -> Option<usize> {
     let mut pressed = None;
-    let resp = egui::Modal::new(Id::unique(("dlg", id))).frame(egui::Frame::new().fill(Color32::from_rgb(0xf3, 0xf5, 0xf7)).stroke(Stroke::new(1.0, Color32::from_rgb(0x5d, 0x6f, 0x80))).corner_radius(2)).show(ctx, |ui| {
+    let resp = egui::Modal::new(Id::unique(("dlg", id))).frame(egui::Frame::new().fill(theme::dlg_bg()).stroke(Stroke::new(1.0, Color32::from_rgb(0x5d, 0x6f, 0x80))).corner_radius(2)).show(ctx, |ui| {
         ui.set_width(width);
         let (r, _) = ui.allocate_exact_size(Vec2::new(width, 28.0), Sense::hover());
         ui.painter().rect_filled(r, 0, Color32::from_rgb(0x2a, 0x42, 0x53));
@@ -90,7 +90,7 @@ fn frame(ctx: &Context, id: &str, title: &str, width: f32, buttons: &[(&str, boo
                 ui.add_space(8.0);
                 for (i, (label, primary)) in buttons.iter().enumerate().rev() {
                     let b = egui::Button::new(if *primary { RichText::new(*label).color(Color32::WHITE) } else { RichText::new(*label) })
-                        .fill(if *primary { theme::TEAL2 } else { Color32::from_rgb(0xe6, 0xeb, 0xef) }).min_size(Vec2::new(80.0, 26.0));
+                        .fill(if *primary { theme::teal2() } else { theme::button() }).min_size(Vec2::new(80.0, 26.0));
                     if ui.add(b).clicked() { pressed = Some(i); }
                 }
             });
@@ -104,7 +104,7 @@ fn frame(ctx: &Context, id: &str, title: &str, width: f32, buttons: &[(&str, boo
 /// Fixed-height vertical separator (a plain separator would grow to the modal's unbounded height).
 fn vsep(ui: &mut egui::Ui, h: f32) {
     let (r, _) = ui.allocate_exact_size(Vec2::new(12.0, h), Sense::hover());
-    ui.painter().vline(r.center().x, r.y_range(), Stroke::new(1.0, theme::LINE));
+    ui.painter().vline(r.center().x, r.y_range(), Stroke::new(1.0, theme::line()));
 }
 
 pub fn show(app: &mut App, ctx: &Context) {
@@ -235,9 +235,9 @@ fn add_device_ui(ui: &mut egui::Ui, d: &mut AddDev) {
             for (k, label, icon) in [(DevType::Plc, "Controllers", "plc"), (DevType::Hmi, "HMI", "hmi")] {
                 let (r, resp) = ui.allocate_exact_size(Vec2::new(150.0, 70.0), Sense::click());
                 let on = d.kind == k;
-                ui.painter().rect(r, 2, if on { theme::SEL } else if resp.hovered() { theme::HOVER } else { Color32::WHITE }, Stroke::new(1.0, if on { TEAL } else { theme::LINE }), StrokeKind::Inside);
+                ui.painter().rect(r, 2, if on { theme::sel() } else if resp.hovered() { theme::hover() } else { theme::content() }, Stroke::new(1.0, if on { theme::teal() } else { theme::line() }), StrokeKind::Inside);
                 super::icons::paint(ui.painter(), Rect::from_center_size(r.center() - Vec2::new(0.0, 10.0), Vec2::splat(28.0)), icon);
-                ui.painter().text(r.center() + Vec2::new(0.0, 20.0), Align2::CENTER_CENTER, label, FontId::proportional(13.0), TEAL);
+                ui.painter().text(r.center() + Vec2::new(0.0, 20.0), Align2::CENTER_CENTER, label, FontId::proportional(13.0), theme::teal());
                 if resp.clicked() && !on { d.kind = k; d.model = if k == DevType::Plc { "CPU 1214C DC/DC/DC".into() } else { "KTP700 Basic".into() }; }
                 ui.add_space(6.0);
             }
@@ -249,9 +249,9 @@ fn add_device_ui(ui: &mut egui::Ui, d: &mut AddDev) {
                 let groups = if d.kind == DevType::Plc { catalog_plc() } else { catalog_hmi() };
                 let mut last = "";
                 for g in &groups {
-                    if g.group != last { ui.label(RichText::new(format!("\u{25E2} {}", g.group)).strong().color(TEAL)); last = g.group; }
+                    if g.group != last { ui.label(RichText::new(format!("\u{25E2} {}", g.group)).strong().color(theme::teal())); last = g.group; }
                     ui.indent(("g", g.group, g.sub), |ui| {
-                        ui.label(RichText::new(format!("\u{25E2} {}", g.sub)).color(theme::TEXT));
+                        ui.label(RichText::new(format!("\u{25E2} {}", g.sub)).color(theme::text()));
                         ui.indent(("gi", g.sub), |ui| {
                             for it in &g.items {
                                 let sel = d.model == it.model;
@@ -270,15 +270,15 @@ fn add_device_ui(ui: &mut egui::Ui, d: &mut AddDev) {
         vsep(ui, 400.0);
         ui.vertical(|ui| {
             let Some(it) = model::catalog_find(d.kind, &d.model) else { return };
-            ui.label(RichText::new("Device:").color(theme::MUTED));
+            ui.label(RichText::new("Device:").color(theme::muted()));
             let (r, _) = ui.allocate_exact_size(Vec2::new(300.0, 130.0), Sense::hover());
-            ui.painter().rect_filled(r, 2, Color32::WHITE);
+            ui.painter().rect_filled(r, 2, theme::content());
             if d.kind == DevType::Plc { super::ed_dev::paint_plc(ui.painter(), Rect::from_center_size(r.center(), Vec2::new(170.0, 120.0)), it.model, None); }
             else { super::ed_dev::paint_hmi(ui.painter(), Rect::from_center_size(r.center(), Vec2::new(200.0, 120.0)), it.model, it.keys); }
             ui.add_space(6.0);
             theme::form_row(ui, "Article no.:", |ui| ui.label(it.order));
             theme::form_row(ui, "Version:", |ui| ui.label(it.fw));
-            ui.label(RichText::new("Description:").color(theme::MUTED));
+            ui.label(RichText::new("Description:").color(theme::muted()));
             ui.add(egui::Label::new(it.desc).wrap());
             ui.add_space(8.0);
             theme::form_row(ui, "Device name:", |ui| ui.add(egui::TextEdit::singleline(&mut d.name).hint_text(if d.kind == DevType::Plc { "PLC_1" } else { "HMI_1" })));
@@ -314,9 +314,9 @@ fn add_block_ui(ui: &mut egui::Ui, b: &mut AddBlk, plc: &model::Plc) {
             for (t, label, desc) in [("OB", "Organization block", "ob"), ("FB", "Function block", "fb"), ("FC", "Function", "fc"), ("DB", "Data block", "db")] {
                 let (r, resp) = ui.allocate_exact_size(Vec2::new(170.0, 62.0), Sense::click());
                 let on = b.ty == t;
-                ui.painter().rect(r, 2, if on { theme::SEL } else if resp.hovered() { theme::HOVER } else { Color32::WHITE }, Stroke::new(1.0, if on { TEAL } else { theme::LINE }), StrokeKind::Inside);
+                ui.painter().rect(r, 2, if on { theme::sel() } else if resp.hovered() { theme::hover() } else { theme::content() }, Stroke::new(1.0, if on { theme::teal() } else { theme::line() }), StrokeKind::Inside);
                 super::icons::paint(ui.painter(), Rect::from_center_size(r.center() - Vec2::new(0.0, 10.0), Vec2::splat(26.0)), desc);
-                ui.painter().text(r.center() + Vec2::new(0.0, 18.0), Align2::CENTER_CENTER, label, FontId::proportional(13.0), TEAL);
+                ui.painter().text(r.center() + Vec2::new(0.0, 18.0), Align2::CENTER_CENTER, label, FontId::proportional(13.0), theme::teal());
                 if resp.clicked() { b.ty = t.into(); }
                 ui.add_space(4.0);
             }
@@ -529,10 +529,10 @@ fn download_ui(app: &mut App, ctx: &Context, d: &mut Dl) -> bool {
                 } else if d.found {
                     grid(ui, "found", &["Device", "Device type", "Interface type", "Address", "Target device"], vec![vec!["CPUcommon".into(), dev.model.clone(), "PN/IE".into(), dev.ip.clone(), dev.name.clone()]]);
                     ui.add_space(6.0);
-                    ui.colored_label(theme::GREEN, "Scan completed. 1 compatible device of 1 accessible device found.");
+                    ui.colored_label(theme::green(), "Scan completed. 1 compatible device of 1 accessible device found.");
                 } else {
                     ui.horizontal(|ui| {
-                        ui.colored_label(theme::RED, "No compatible devices found.");
+                        ui.colored_label(theme::red(), "No compatible devices found.");
                         if ui.link("Start the PLC simulation (PLCSIM)").clicked() { start_sim = true; }
                     });
                 }

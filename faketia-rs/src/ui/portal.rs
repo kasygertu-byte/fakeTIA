@@ -83,14 +83,14 @@ pub fn show(app: &mut App, ui: &mut Ui) {
         let resp = ui.interact(r, ui.scope_id().with(("act", k)), Sense::click());
         let on = app.portal.act == *k;
         let p = ui.painter();
-        if on { p.rect_filled(r, 2, Color32::from_rgb(0xf3, 0xf6, 0xf8)); } else if resp.hovered() && *enabled { p.rect_filled(r, 2, Color32::from_rgba_unmultiplied(255, 255, 255, 25)); }
-        p.text(r.left_center() + Vec2::new(10.0, 0.0), Align2::LEFT_CENTER, *label, FontId::proportional(14.0), if on { theme::TEAL } else if *enabled { Color32::WHITE } else { Color32::from_rgb(0x84, 0x97, 0xa3) });
+        if on { p.rect_filled(r, 2, theme::dlg_bg()); } else if resp.hovered() && *enabled { p.rect_filled(r, 2, Color32::from_rgba_unmultiplied(255, 255, 255, 25)); }
+        p.text(r.left_center() + Vec2::new(10.0, 0.0), Align2::LEFT_CENTER, *label, FontId::proportional(14.0), if on { theme::teal() } else if *enabled { Color32::WHITE } else { Color32::from_rgb(0x84, 0x97, 0xa3) });
         if resp.clicked() && *enabled { run_act(app, k); }
         y += 34.0;
     }
     // content
     let cr = Rect::from_min_max(egui::pos2(ax + 250.0, full.top() + 80.0), egui::pos2(full.right() - 20.0, full.bottom() - 60.0));
-    ui.painter().rect(cr, 2, Color32::from_rgb(0xf3, 0xf6, 0xf8), Stroke::NONE, StrokeKind::Inside);
+    ui.painter().rect(cr, 2, theme::dlg_bg(), Stroke::NONE, StrokeKind::Inside);
     let mut cui = ui.new_child(egui::UiBuilder::new().max_rect(cr.shrink(18.0)));
     egui::ScrollArea::vertical().id_salt("portal_content").show(&mut cui, |ui| content(app, ui));
     // bottom
@@ -134,7 +134,7 @@ fn run_act(app: &mut App, k: &str) {
     }
 }
 
-fn h2(ui: &mut Ui, t: &str) { ui.label(RichText::new(t).size(20.0).color(theme::TEAL)); ui.add_space(10.0); }
+fn h2(ui: &mut Ui, t: &str) { ui.label(RichText::new(t).size(20.0).color(theme::teal())); ui.add_space(10.0); }
 
 fn content(app: &mut App, ui: &mut Ui) {
     let cat = app.portal.cat.clone();
@@ -145,7 +145,7 @@ fn content(app: &mut App, ui: &mut Ui) {
             theme::hint(ui, "Recently used:");
             let list = model::recent_list();
             if app.portal.recent_sel.is_none() { app.portal.recent_sel = list.first().map(|r| r.file.clone()); }
-            egui::Frame::new().fill(Color32::WHITE).stroke(Stroke::new(1.0, theme::LINE)).inner_margin(6).show(ui, |ui| {
+            egui::Frame::new().fill(theme::content()).stroke(Stroke::new(1.0, theme::line())).inner_margin(6).show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 egui::Grid::new("recent").num_columns(3).striped(true).spacing([30.0, 4.0]).show(ui, |ui| {
                     ui.label(RichText::new("Project").strong()); ui.label(RichText::new("Path").strong()); ui.label(RichText::new("Last change").strong()); ui.end_row();
@@ -165,7 +165,7 @@ fn content(app: &mut App, ui: &mut Ui) {
             ui.horizontal(|ui| {
                 if ui.button("Browse... (.ftia file)").clicked() { app.core.act(Action::BrowseOpen); }
                 if ui.button("Remove from list").clicked() { if let Some(f) = app.portal.recent_sel.take() { model::recent_remove(&f); } }
-                if ui.add_enabled(app.portal.recent_sel.is_some(), egui::Button::new(RichText::new("Open").color(Color32::WHITE)).fill(theme::TEAL2).min_size(Vec2::new(80.0, 24.0))).clicked() {
+                if ui.add_enabled(app.portal.recent_sel.is_some(), egui::Button::new(RichText::new("Open").color(Color32::WHITE)).fill(theme::teal2()).min_size(Vec2::new(80.0, 24.0))).clicked() {
                     if let Some(f) = app.portal.recent_sel.clone() { app.core.act(Action::OpenFile(f.into())); }
                 }
             });
@@ -180,7 +180,7 @@ fn content(app: &mut App, ui: &mut Ui) {
             theme::form_row(ui, "Author:", |ui| ui.add(egui::TextEdit::singleline(&mut st.author).desired_width(320.0)));
             theme::form_row(ui, "Comment:", |ui| ui.add(egui::TextEdit::multiline(&mut st.comment).desired_width(320.0).desired_rows(3)));
             ui.add_space(10.0);
-            if ui.add(egui::Button::new(RichText::new("Create").color(Color32::WHITE)).fill(theme::TEAL2).min_size(Vec2::new(90.0, 26.0))).clicked() {
+            if ui.add(egui::Button::new(RichText::new("Create").color(Color32::WHITE)).fill(theme::teal2()).min_size(Vec2::new(90.0, 26.0))).clicked() {
                 let a = Action::NewProject { name: st.name.trim().to_string(), path: st.path.trim().to_string(), author: st.author.clone(), comment: st.comment.clone() };
                 st.name.clear();
                 app.core.act(a);
@@ -206,9 +206,9 @@ fn content(app: &mut App, ui: &mut Ui) {
             ui.horizontal_wrapped(|ui| {
                 for (id, label, ty) in devs {
                     let (r, resp) = ui.allocate_exact_size(Vec2::new(190.0, 140.0), Sense::click());
-                    ui.painter().rect(r, 2, if resp.hovered() { theme::HOVER } else { Color32::WHITE }, Stroke::new(1.0, theme::LINE), StrokeKind::Inside);
+                    ui.painter().rect(r, 2, if resp.hovered() { theme::hover() } else { theme::content() }, Stroke::new(1.0, theme::line()), StrokeKind::Inside);
                     icons::paint(ui.painter(), Rect::from_center_size(r.center() - Vec2::new(0.0, 15.0), Vec2::splat(56.0)), if ty == DevType::Plc { "plc" } else { "hmi" });
-                    ui.painter().text(r.center_bottom() - Vec2::new(0.0, 20.0), Align2::CENTER_CENTER, label, FontId::proportional(12.0), theme::TEXT);
+                    ui.painter().text(r.center_bottom() - Vec2::new(0.0, 20.0), Align2::CENTER_CENTER, label, FontId::proportional(12.0), theme::text());
                     if resp.clicked() { app.core.act(Action::OpenEditor { kind: EdKind::DevCfg, dev: id.clone(), obj: id, net: None, line: None }); }
                 }
             });
@@ -219,7 +219,7 @@ fn content(app: &mut App, ui: &mut Ui) {
             h2(ui, "Show all objects");
             let list: Vec<(String, String, Vec<(String, String, String)>)> = app.core.proj().plcs().map(|d| (d.id.clone(), d.label(), d.plc().unwrap().blocks.iter().map(|b| (b.id.clone(), b.label(), b.lang.clone())).collect())).collect();
             for (dev, label, blocks) in list {
-                ui.label(RichText::new(label).strong().color(theme::TEAL));
+                ui.label(RichText::new(label).strong().color(theme::teal()));
                 for (id, bl, lang) in blocks {
                     if ui.link(format!("{bl}   ({lang})")).clicked() { app.core.act(Action::OpenBlock { dev: dev.clone(), blk: id, net: None, line: None }); }
                 }
@@ -231,7 +231,7 @@ fn content(app: &mut App, ui: &mut Ui) {
             let list: Vec<(String, String, Vec<(String, String)>)> = app.core.proj().hmis().map(|d| (d.id.clone(), d.label(), d.hmi().unwrap().screens.iter().map(|s| (s.id.clone(), s.name.clone())).collect())).collect();
             if list.is_empty() { theme::hint(ui, "No HMI device yet. Use \"Add new HMI device\"."); }
             for (dev, label, scr) in list {
-                ui.label(RichText::new(label).strong().color(theme::TEAL));
+                ui.label(RichText::new(label).strong().color(theme::teal()));
                 for (id, n) in scr { if ui.link(n).clicked() { app.core.act(Action::OpenEditor { kind: EdKind::Screen, dev: dev.clone(), obj: id, net: None, line: None }); } }
                 ui.add_space(8.0);
             }

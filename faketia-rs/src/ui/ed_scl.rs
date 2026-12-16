@@ -6,7 +6,7 @@ use egui::{text::LayoutJob, Align2, Color32, FontId, Pos2, Rect, RichText, Strok
 
 use crate::app::{Action, Core, Ed};
 use crate::plc::GoKind;
-use crate::scl::{self, ArgV, Hl, LVal, Stmt, EK, S};
+use crate::scl::{self, ArgV, LVal, Stmt, EK, S};
 use crate::types;
 use crate::ui::dialogs::{self, CallThen};
 use crate::ui::theme;
@@ -87,7 +87,7 @@ fn lvals(body: &[Stmt], out: &mut BTreeMap<usize, Vec<(String, usize)>>) {
 
 pub fn show(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
     // toolbar
-    egui::Frame::new().fill(Color32::from_rgb(0xf4, 0xf6, 0xf8)).inner_margin(egui::Margin::symmetric(6, 2)).show(ui, |ui| {
+    egui::Frame::new().fill(theme::toolbar()).inner_margin(egui::Margin::symmetric(6, 2)).show(ui, |ui| {
         ui.set_width(ui.available_width());
         ui.horizontal(|ui| {
             if theme::icon_btn(ui, "compile", "Compile (Ctrl+B)", false).clicked() { core.act(Action::Compile(Some(ed.dev.clone()))); }
@@ -108,7 +108,7 @@ pub fn show(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
     let mut mon_lines: BTreeMap<usize, String> = BTreeMap::new();
     if ed.mon {
         if !same {
-            egui::Frame::new().fill(Color32::from_rgb(0xff, 0xf3, 0xd6)).inner_margin(6).show(ui, |ui| { ui.set_width(ui.available_width()); ui.label(RichText::new("The online and offline versions of the block are different. Compile and download the block to monitor it.").color(Color32::from_rgb(0x8a, 0x5a, 0x00))); });
+            egui::Frame::new().fill(theme::banner()).inner_margin(6).show(ui, |ui| { ui.set_width(ui.available_width()); ui.label(RichText::new("The online and offline versions of the block are different. Compile and download the block to monitor it.").color(theme::banner_text())); });
         } else if let Some(sim) = core.sims.get(&ed.dev) {
             if let Some(ast) = sim.prog.as_ref().and_then(|p| p.block(&ed.obj)).and_then(|b| b.ast.clone()) {
                 let mut lv = BTreeMap::new();
@@ -136,7 +136,7 @@ pub fn show(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
             let s = text.as_str();
             for (i, line) in s.split('\n').enumerate() {
                 for (t, h) in scl::highlight_line(line, &mut in_cm) {
-                    let c = match h { Hl::Kw => Color32::from_rgb(0x1a, 0x3d, 0xc0), Hl::Fn => Color32::from_rgb(0x8a, 0x2b, 0xb0), Hl::Gv => Color32::from_rgb(0x00, 0x70, 0x60), Hl::Lv => Color32::from_rgb(0x00, 0x70, 0x60), Hl::Num => Color32::from_rgb(0xa0, 0x40, 0x10), Hl::Str => Color32::from_rgb(0xa0, 0x40, 0x10), Hl::Cm => Color32::from_rgb(0x3a, 0x8a, 0x3a), Hl::Plain => Color32::from_rgb(0x1d, 0x2a, 0x33) };
+                    let c = theme::scl_color(h);
                     job.append(&t, 0.0, TextFormat { font_id: FontId::monospace(13.0), color: c, ..Default::default() });
                 }
                 if i + 1 < s.split('\n').count() { job.append("\n", 0.0, TextFormat { font_id: FontId::monospace(13.0), ..Default::default() }); }
@@ -150,10 +150,10 @@ pub fn show(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
         let height = (n_lines as f32 + 6.0) * row_h;
         // gutter
         let gr = Rect::from_min_size(Pos2::new(left, top), Vec2::new(gutter, height.max(ui.available_height())));
-        ui.painter().rect_filled(gr, 0, Color32::from_rgb(0xee, 0xf1, 0xf4));
-        if let Some(l) = err_line { ui.painter().rect_filled(Rect::from_min_size(Pos2::new(left, top + 2.0 + (l as f32 - 1.0) * row_h), Vec2::new(gutter + width, row_h)), 0, Color32::from_rgb(0xff, 0xe0, 0xe0)); }
+        ui.painter().rect_filled(gr, 0, theme::gutter());
+        if let Some(l) = err_line { ui.painter().rect_filled(Rect::from_min_size(Pos2::new(left, top + 2.0 + (l as f32 - 1.0) * row_h), Vec2::new(gutter + width, row_h)), 0, theme::err_line()); }
         for i in 0..n_lines.max(20) {
-            ui.painter().text(Pos2::new(left + gutter - 8.0, top + 2.0 + (i as f32 + 0.5) * row_h), Align2::RIGHT_CENTER, format!("{}", i + 1), font.clone(), Color32::from_rgb(0x8a, 0x96, 0xa2));
+            ui.painter().text(Pos2::new(left + gutter - 8.0, top + 2.0 + (i as f32 + 0.5) * row_h), Align2::RIGHT_CENTER, format!("{}", i + 1), font.clone(), theme::gutter_text());
         }
         let er = Rect::from_min_size(Pos2::new(left + gutter + 4.0, top), Vec2::new(width, height.max(20.0 * row_h)));
         let mut child = ui.new_child(egui::UiBuilder::new().max_rect(er));
@@ -170,9 +170,9 @@ pub fn show(ed: &mut Ed, core: &mut Core, ui: &mut Ui) {
         // monitoring column
         if ed.mon {
             let mx = left + gutter + width + 8.0;
-            ui.painter().rect_filled(Rect::from_min_size(Pos2::new(mx - 4.0, top), Vec2::new(mon_w, out.response.rect.height())), 0, Color32::from_rgb(0xf3, 0xfa, 0xf3));
+            ui.painter().rect_filled(Rect::from_min_size(Pos2::new(mx - 4.0, top), Vec2::new(mon_w, out.response.rect.height())), 0, theme::mon_col());
             for (line, txt) in &mon_lines {
-                ui.painter().text(Pos2::new(mx, top + 2.0 + (*line as f32 - 0.5) * row_h), Align2::LEFT_CENTER, txt, FontId::monospace(11.5), Color32::from_rgb(0x10, 0x70, 0x10));
+                ui.painter().text(Pos2::new(mx, top + 2.0 + (*line as f32 - 0.5) * row_h), Align2::LEFT_CENTER, txt, FontId::monospace(11.5), theme::mon_text());
             }
         }
     });
